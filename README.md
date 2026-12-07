@@ -33,8 +33,9 @@ dotnet build StudentInformation.slnx
 dotnet run --project StudentInformation\StudentInformation.csproj
 ```
 
-The connection string is hard-coded in `Form1.cs`, and the login expects a `StudentInformation` table with `Email` and `Password` columns. Passwords are currently stored in plain text.
+The connection string lives in `App.config` and is read through `Data/Database.cs`, and the login expects a `StudentInformation` table with `Email` and `Password` columns. Passwords are currently stored in plain text.
 
 ## Docs
 
 - [IT13 project instructions and scope](docs/IT13-Final-Project.md)
+- [Project goals and forms/screens inventory](docs/Project-Goals.md)
