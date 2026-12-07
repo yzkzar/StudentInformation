@@ -4,9 +4,24 @@ A C# Windows Forms desktop app for the IT13 final project, built on .NET Framewo
 
 ## Status
 
-- Login form (`Form1`) authenticates against the `StudentInformation` table.
-- Dashboard (`Form2`) is still a placeholder.
+- Login form (`StudentInformation/UI/Auth/LoginForm.cs`) authenticates against the `StudentInformation` table.
+- Dashboard (`StudentInformation/UI/Dashboard/DashboardForm.cs`) is still a placeholder.
 - All other modules and Crystal Reports are not implemented yet.
+
+## Project layout
+
+```text
+StudentInformation/
+├── Program.cs                 # Application entry point
+├── App.config                 # Connection string and runtime settings
+├── Data/
+│   ├── Database.cs            # SqlConnection factory
+│   └── Repositories/          # Parameterized SQL data access
+├── Properties/                # Assembly info, resources, settings
+└── UI/
+    ├── Auth/                  # LoginForm
+    └── Dashboard/             # DashboardForm
+```
 
 ## Build and run
 

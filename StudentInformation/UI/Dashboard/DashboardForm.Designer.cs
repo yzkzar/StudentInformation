@@ -1,6 +1,6 @@
-﻿namespace StudentInformation
+namespace StudentInformation.UI.Dashboard
 {
-    partial class Form2
+    partial class DashboardForm
     {
         /// <summary>
         /// Required designer variable.
@@ -41,7 +41,7 @@
             this.panel1.Size = new System.Drawing.Size(932, 46);
             this.panel1.TabIndex = 0;
             // 
-            // Form2
+            // DashboardForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -49,9 +49,9 @@
             this.ClientSize = new System.Drawing.Size(932, 603);
             this.Controls.Add(this.panel1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
-            this.Name = "Form2";
+            this.Name = "DashboardForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Form2";
+            this.Text = "DashboardForm";
             this.ResumeLayout(false);
 
         }
