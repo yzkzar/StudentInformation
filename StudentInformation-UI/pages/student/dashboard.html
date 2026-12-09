@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student overview of enrolled subjects, today's classes, grades, and attendance.">
+  <title>Dashboard · Student Information System</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body class="app-body" data-role="student" data-page="dashboard">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-main">
+      <header class="topbar" id="app-header"></header>
+      <main class="page" id="main-content">
+        <div class="page-head">
+          <div class="page-head__text">
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">Your enrolled subjects, class meetings, grades, and attendance for the active term.</p>
+          </div>
+          <div class="page-actions"><a class="btn btn--primary" href="schedule.html">My schedule</a>
+            <a class="btn btn--secondary" href="grades.html">My grades</a></div>
+        </div>
+
+        <div class="welcome-band">
+          <div>
+            <h2 id="welcome-heading">Welcome back</h2>
+            <p>Here is your academic snapshot for Northbridge College.</p>
+            <div class="welcome-band__meta" id="welcome-meta"></div>
+          </div>
+        </div>
+
+        <div id="student-summary"></div>
+
+        <div class="page-section" id="student-grade-notice"></div>
+
+        <div class="grid-two page-section">
+          <section class="panel">
+            <div class="panel__header">
+              <div>
+                <h2 class="panel__title">Today's classes</h2>
+                <p class="panel__subtitle">Classes scheduled for the sample date.</p>
+              </div>
+              <a class="panel__link" href="schedule.html">Weekly schedule</a>
+            </div>
+            <div class="panel__body panel__body--flush">
+              <div id="student-today"></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel__header">
+              <div>
+                <h2 class="panel__title">My subjects</h2>
+                <p class="panel__subtitle">Subjects in your active enrollment.</p>
+              </div>
+              <a class="panel__link" href="enrollment.html">Enrollment record</a>
+            </div>
+            <div class="panel__body panel__body--flush">
+              <div id="student-subjects"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="page-section">
+          <section class="panel">
+            <div class="panel__header">
+              <div>
+                <h2 class="panel__title">Where to go next</h2>
+                <p class="panel__subtitle">Shortcuts for the records you use most.</p>
+              </div>
+              
+            </div>
+            <div class="panel__body">
+              <div class="quick-actions">
+                <a class="btn btn--secondary" href="enrollment.html">My enrollment</a>
+                <a class="btn btn--secondary" href="attendance.html">My attendance</a>
+                <a class="btn btn--secondary" href="grades.html">My grades</a>
+                <a class="btn btn--secondary" href="records.html">Academic records</a>
+              </div>
+              <p class="help-text">Students cannot change their own enrollment, grades, or attendance. Contact the Registrar's Office for record corrections.</p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../../js/mock-data.js"></script>
+  <script src="../../js/app.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/records.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/student.js"></script>
+</body>
+</html>

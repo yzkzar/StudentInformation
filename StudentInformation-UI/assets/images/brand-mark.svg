@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Northbridge College">
+  <rect width="48" height="48" rx="10" fill="#17365D"/>
+  <path d="M11.5 17.75c4.2-2.05 8.35-2.05 12.5 0 4.15-2.05 8.3-2.05 12.5 0v13.5c-4.2-1.9-8.35-1.9-12.5 0-4.15-1.9-8.3-1.9-12.5 0z" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 17.75v13.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+</svg>

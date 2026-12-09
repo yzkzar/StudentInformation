@@ -1,0 +1,479 @@
+/* ==========================================================================
+   Responsive behavior
+   Desktop-first, because the source application is a desktop WinForms app.
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+  .grid-sidebar {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .grid-two {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .enrollment-layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.85fr);
+  }
+
+  .page {
+    padding-right: var(--space-6);
+    padding-left: var(--space-6);
+  }
+
+  .topbar {
+    padding-right: var(--space-6);
+    padding-left: var(--space-6);
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 260px;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform var(--transition-base);
+  }
+
+  .sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .app-main {
+    margin-left: 0;
+  }
+
+  .menu-toggle.btn {
+    display: inline-flex;
+  }
+
+  .topbar {
+    padding: 0 var(--space-5);
+  }
+
+  .sidebar__brand {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
+  }
+
+  .grid-two,
+  .grid-two--even,
+  .grid-sidebar {
+    grid-template-columns: 1fr;
+  }
+
+  .enrollment-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .enrollment-aside {
+    position: static;
+  }
+
+  .record-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .page-head {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .page-actions {
+    justify-content: flex-start;
+  }
+
+  .topbar__context {
+    display: none;
+  }
+
+  .topbar {
+    justify-content: space-between;
+  }
+
+  .topbar__left {
+    gap: var(--space-2);
+  }
+
+  .today-item {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .today-item__action {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .schedule-list__row {
+    grid-template-columns: 80px minmax(0, 1fr);
+    row-gap: 3px;
+  }
+
+  .schedule-list__row > :nth-child(3),
+  .schedule-list__row > :nth-child(4) {
+    grid-column: 2;
+  }
+
+  .summary-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .summary-row__link {
+    display: none;
+  }
+
+  .report-preview {
+    padding: var(--space-5);
+  }
+
+  .report-doc__head {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .report-doc__meta {
+    text-align: left;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --font-size-2xl: 23px;
+    --font-size-xl: 20px;
+  }
+
+  .page {
+    padding: var(--space-5) var(--space-4) var(--space-10);
+  }
+
+  .topbar {
+    padding: 0 var(--space-4);
+  }
+
+  .page-title {
+    font-size: 23px;
+  }
+
+  .form-grid,
+  .form-grid--three {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    gap: var(--space-3);
+  }
+
+  .field-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .field-row .field {
+    flex-basis: auto;
+  }
+
+  .record-facts {
+    grid-template-columns: 1fr 1fr;
+    padding: var(--space-4);
+  }
+
+  .toolbar {
+    align-items: stretch;
+    padding: 12px;
+  }
+
+  .toolbar__filters,
+  .toolbar__actions {
+    width: 100%;
+  }
+
+  .filter-field {
+    flex: 1 1 145px;
+    min-width: 145px;
+  }
+
+  .filter-field--search {
+    flex-basis: 100%;
+  }
+
+  .search-field {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .toolbar__actions {
+    justify-content: flex-start;
+  }
+
+  .data-table {
+    min-width: 680px;
+    font-size: 12.5px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 9px 11px;
+  }
+
+  .modal__header {
+    padding: 14px 16px;
+  }
+
+  .modal__body {
+    padding: 16px;
+  }
+
+  .modal__footer {
+    padding: 12px 16px;
+  }
+
+  dialog.modal,
+  dialog.modal--wide {
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 20px);
+  }
+
+  .modal__body {
+    max-height: calc(100vh - 180px);
+  }
+
+  .week-grid {
+    display: none;
+  }
+
+  .mobile-only {
+    display: block;
+  }
+
+  .schedule-mobile-day {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .schedule-mobile-day:last-child {
+    border-bottom: 0;
+  }
+
+  .schedule-mobile-day__name {
+    padding: 8px 14px;
+    background: var(--color-surface-subtle);
+    color: var(--color-navy);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .schedule-mobile-item {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+    padding: 10px 14px;
+    border-top: 1px solid var(--color-border);
+    font-size: 12px;
+  }
+
+  .schedule-mobile-item:first-child {
+    border-top: 0;
+  }
+
+  .schedule-mobile-item__time {
+    color: var(--color-navy);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .schedule-mobile-item__body strong {
+    display: block;
+    color: var(--color-navy);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .schedule-mobile-item__body span {
+    display: block;
+    margin-top: 1px;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .attendance-options {
+    gap: 1px;
+  }
+
+  .attendance-option span {
+    min-width: 30px;
+    height: 25px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+
+  .report-preview {
+    padding: var(--space-4);
+  }
+
+  .report-preview .data-table {
+    min-width: 580px;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth-page {
+    justify-content: flex-start;
+    padding: 28px 14px;
+  }
+
+  .auth-card {
+    padding: 26px 22px 22px;
+    border-radius: var(--radius-lg);
+  }
+
+  .auth-heading {
+    font-size: 24px;
+  }
+
+  .auth-brand {
+    margin-bottom: var(--space-6);
+  }
+
+  .demo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-btn {
+    min-height: 36px;
+  }
+
+  .page {
+    padding: var(--space-4) var(--space-3) var(--space-8);
+  }
+
+  .page-title {
+    font-size: 22px;
+  }
+
+  .topbar {
+    min-height: 58px;
+    padding: 0 var(--space-3);
+  }
+
+  .user-button__text,
+  .user-button__chevron {
+    display: none;
+  }
+
+  .user-button {
+    padding: 2px;
+  }
+
+  .menu-toggle {
+    min-height: 34px;
+    padding: 0 10px;
+  }
+
+  .page-actions {
+    width: 100%;
+  }
+
+  .page-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .record-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-list__row {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+
+  .summary-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 11px 15px;
+  }
+
+  .summary-row__value {
+    font-size: 18px;
+  }
+
+  .panel__header,
+  .panel__body {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .today-item {
+    grid-template-columns: 1fr;
+    padding: 11px 15px;
+  }
+
+  .today-item__action {
+    grid-column: 1;
+  }
+
+  .today-item__time {
+    font-size: 11.5px;
+  }
+
+  .schedule-mobile-item {
+    grid-template-columns: 1fr;
+  }
+
+  .modal__footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .modal__footer .btn {
+    width: 100%;
+  }
+
+  .toast-region {
+    right: 12px;
+    bottom: 12px;
+    width: calc(100vw - 24px);
+  }
+
+  .pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pagination__controls {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .report-doc__foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-signature {
+    align-self: flex-end;
+    width: 70%;
+  }
+
+  .action-links {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 400px) {
+  .page-actions .btn {
+    flex-basis: 100%;
+  }
+
+  .filter-field {
+    flex-basis: 100%;
+  }
+
+  .tab {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Encode draft grades, submit final grades, and reopen submitted grades when a correction is verified.">
+  <title>Grades · Student Information System</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="stylesheet" href="../../css/variables.css">
+  <link rel="stylesheet" href="../../css/global.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body class="app-body" data-role="admin" data-page="grades">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="app-main">
+      <header class="topbar" id="app-header"></header>
+      <main class="page" id="main-content">
+        <div class="page-head">
+          <div class="page-head__text">
+            <h1 class="page-title">Grades</h1>
+            <p class="page-subtitle">Encode midterm and final ratings for a section. Submitted grades are read-only until reopened by the Registrar.</p>
+          </div>
+          <div class="page-actions"><button type="button" class="btn btn--secondary" id="grades-reopen" hidden>Reopen grades</button>
+            <button type="button" class="btn btn--secondary" id="grades-save">Save draft</button>
+            <button type="button" class="btn btn--primary" id="grades-submit">Submit grades</button></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar__filters">
+            <div class="filter-field" style="min-width:300px">
+              <label for="grades-section">Section</label>
+              <select class="select" id="grades-section"></select>
+            </div>
+          </div>
+          <div class="toolbar__actions">
+            <span class="meta-line">Final rating is the average of midterm and final. Passing rating is 75.</span>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel__body">
+            <div id="grades-meta"></div>
+            <div id="grades-alert" aria-live="polite"></div>
+            <div id="grades-sheet" class="page-section"></div>
+            <div class="page-section">
+              <div class="summary-strip" id="grades-summary"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../../js/mock-data.js"></script>
+  <script src="../../js/app.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/records.js"></script>
+  <script src="../../js/classwork.js"></script>
+  <script src="../../js/navigation.js"></script>
+  <script src="../../js/admin.js"></script>
+</body>
+</html>
