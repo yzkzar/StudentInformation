@@ -25,6 +25,10 @@ namespace StudentInformation.UI.Grades
         private readonly RoundedButton reopenButton;
         private bool loading;
         private bool locked;
+        private bool dirty;
+        private bool saving;
+        private int appliedTermIndex = -1;
+        private int appliedSectionIndex = -1;
 
         public GradesPage()
         {
@@ -62,22 +66,22 @@ namespace StudentInformation.UI.Grades
                 BackColor = AppTheme.PageBackground
             };
 
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 56f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 180f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 290f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 106f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26f));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44f));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30f));
 
             Label termLabel = CreateToolbarLabel("Term");
-            termBox = CreateCombo();
-            termBox.SelectedIndexChanged += (sender, args) => LoadSections();
+            termBox = CreateCombo(140);
+            termBox.SelectedIndexChanged += (sender, args) => ChangeTerm();
 
             Label sectionLabel = CreateToolbarLabel("Section");
-            sectionBox = CreateCombo();
-            sectionBox.SelectedIndexChanged += (sender, args) => LoadSheet();
+            sectionBox = CreateCombo(200);
+            sectionBox.SelectedIndexChanged += (sender, args) => ChangeSection();
 
             saveButton = CreateToolbarButton("Save drafts", ButtonVariant.Primary);
             submitButton = CreateToolbarButton("Submit", ButtonVariant.Secondary);
@@ -161,14 +165,15 @@ namespace StudentInformation.UI.Grades
             return new Label
             {
                 Text = text,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
                 Font = AppTheme.Font(8.5f, FontStyle.Bold),
-                ForeColor = AppTheme.Text
+                ForeColor = AppTheme.Text,
+                Margin = new Padding(0, 0, 8, 0)
             };
         }
 
-        private static ComboBox CreateCombo()
+        private static ComboBox CreateCombo(int minimumWidth)
         {
             return new ComboBox
             {
@@ -177,7 +182,10 @@ namespace StudentInformation.UI.Grades
                 Font = AppTheme.Font(9.5f),
                 BackColor = AppTheme.Surface,
                 ForeColor = AppTheme.Text,
-                Margin = new Padding(0, 12, 12, 12)
+                AutoSize = true,
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                MinimumSize = new Size(minimumWidth, 0),
+                Margin = new Padding(0, 0, 12, 0)
             };
         }
 
@@ -188,9 +196,83 @@ namespace StudentInformation.UI.Grades
                 Text = text,
                 Variant = variant,
                 Height = 38,
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 10, 8, 10)
+                MinimumSize = new Size(84, 38),
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowOnly,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, 0, 8, 0)
             };
+        }
+
+        private bool ConfirmDiscard()
+        {
+            return !dirty || Ui.Confirm(this, "Discard the unsaved values on this sheet?", "Unsaved changes");
+        }
+
+        private void RestoreComboSelection(ComboBox combo, int index)
+        {
+            if (index < 0 || index >= combo.Items.Count)
+            {
+                return;
+            }
+
+            loading = true;
+
+            try
+            {
+                combo.SelectedIndex = index;
+            }
+            finally
+            {
+                loading = false;
+            }
+        }
+
+        private void ChangeTerm()
+        {
+            if (loading)
+            {
+                return;
+            }
+
+            if (!ConfirmDiscard())
+            {
+                RestoreComboSelection(termBox, appliedTermIndex);
+                return;
+            }
+
+            LoadSections();
+        }
+
+        private void ChangeSection()
+        {
+            if (loading)
+            {
+                return;
+            }
+
+            if (!ConfirmDiscard())
+            {
+                RestoreComboSelection(sectionBox, appliedSectionIndex);
+                return;
+            }
+
+            LoadSheet();
+        }
+
+        private void Grid_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (loading || e.RowIndex < 0 || e.ColumnIndex < 0)
+            {
+                return;
+            }
+
+            string column = grid.Columns[e.ColumnIndex].Name;
+
+            if (column == "Midterm" || column == "Final")
+            {
+                dirty = true;
+            }
         }
 
         private void BuildColumns()
@@ -258,11 +340,24 @@ namespace StudentInformation.UI.Grades
 
             grid.CellValidating += Grid_CellValidating;
             grid.CellEndEdit += Grid_CellEndEdit;
+            grid.CellValueChanged += Grid_CellValueChanged;
+            grid.CellBeginEdit += (sender, args) =>
+            {
+                if (args.RowIndex >= 0)
+                {
+                    grid.Rows[args.RowIndex].ErrorText = string.Empty;
+                }
+            };
             grid.DataError += (sender, args) => args.ThrowException = false;
         }
 
         private void Grid_CellValidating(object sender, DataGridViewCellValidatingEventArgs e)
         {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0)
+            {
+                return;
+            }
+
             string column = grid.Columns[e.ColumnIndex].Name;
 
             if (column != "Midterm" && column != "Final")
@@ -270,10 +365,12 @@ namespace StudentInformation.UI.Grades
                 return;
             }
 
+            DataGridViewRow row = grid.Rows[e.RowIndex];
             string text = Convert.ToString(e.FormattedValue).Trim();
 
             if (text.Length == 0)
             {
+                row.ErrorText = string.Empty;
                 return;
             }
 
@@ -282,8 +379,11 @@ namespace StudentInformation.UI.Grades
             if (!decimal.TryParse(text, out value) || value < 0m || value > 100m)
             {
                 e.Cancel = true;
-                grid.Rows[e.RowIndex].ErrorText = "Enter a rating from 0 to 100, or leave it blank.";
+                row.ErrorText = "Enter a rating from 0 to 100, or leave it blank.";
+                return;
             }
+
+            row.ErrorText = string.Empty;
         }
 
         private void Grid_CellEndEdit(object sender, DataGridViewCellEventArgs e)
@@ -346,6 +446,8 @@ namespace StudentInformation.UI.Grades
                 {
                     termBox.SelectedIndex = selectedIndex;
                 }
+
+                appliedTermIndex = termBox.SelectedIndex;
             }
             finally
             {
@@ -372,6 +474,8 @@ namespace StudentInformation.UI.Grades
                     return;
                 }
 
+                appliedTermIndex = termBox.SelectedIndex;
+
                 int? instructorId = AppSession.Current != null && AppSession.Current.IsInstructor
                     ? AppSession.Current.InstructorId
                     : null;
@@ -386,11 +490,6 @@ namespace StudentInformation.UI.Grades
                 if (sectionBox.Items.Count > 0)
                 {
                     sectionBox.SelectedIndex = 0;
-                }
-                else
-                {
-                    grid.DataSource = null;
-                    summaryLabel.Text = "No sections for this term.";
                 }
             }
             finally
@@ -411,25 +510,58 @@ namespace StudentInformation.UI.Grades
 
             if (section == null)
             {
+                grid.DataSource = null;
+                statusLabel.Text = string.Empty;
+                dirty = false;
+                appliedSectionIndex = -1;
+
+                if (sectionBox.Items.Count > 0)
+                {
+                    summaryLabel.Text = "Select a section to see class results.";
+                }
+                else if (termBox.SelectedItem == null)
+                {
+                    summaryLabel.Text = "Select a term to see its sections.";
+                }
+                else
+                {
+                    summaryLabel.Text = "No sections for this term.";
+                }
+
                 return;
             }
+
+            loading = true;
 
             try
             {
                 int sectionId = Convert.ToInt32(section.Value);
                 DataTable table = repository.GetSheet(sectionId);
-                grid.DataSource = table;
                 locked = repository.IsLocked(sectionId);
 
+                grid.DataSource = table;
                 grid.ReadOnly = locked;
                 saveButton.Enabled = !locked;
                 submitButton.Enabled = !locked;
                 reopenButton.Enabled = locked && AppSession.Current != null && AppSession.Current.IsAdministrator;
 
-                statusLabel.Text = locked ? "Submitted · read-only" : "Draft";
+                if (locked)
+                {
+                    statusLabel.Text = "Submitted · read-only";
+                }
+                else if (table.Rows.Count == 0)
+                {
+                    statusLabel.Text = "No students enrolled in this section";
+                }
+                else
+                {
+                    statusLabel.Text = "Draft";
+                }
 
                 foreach (DataGridViewRow row in grid.Rows)
                 {
+                    row.ErrorText = string.Empty;
+
                     DataRowView view = row.DataBoundItem as DataRowView;
 
                     if (view != null)
@@ -444,10 +576,16 @@ namespace StudentInformation.UI.Grades
                 }
 
                 LoadSummary(sectionId);
+                dirty = false;
+                appliedSectionIndex = sectionBox.SelectedIndex;
             }
             catch (Exception exception)
             {
                 Ui.ShowDataError(this, "The grade sheet could not be loaded.", exception);
+            }
+            finally
+            {
+                loading = false;
             }
         }
 
@@ -484,12 +622,19 @@ namespace StudentInformation.UI.Grades
 
         private void SaveSheet()
         {
+            if (saving)
+            {
+                return;
+            }
+
             FieldChoice section = sectionBox.SelectedItem as FieldChoice;
 
             if (section == null || grid.DataSource == null)
             {
                 return;
             }
+
+            NormalizeRatingCells();
 
             List<GradeEntry> entries = new List<GradeEntry>();
 
@@ -515,6 +660,9 @@ namespace StudentInformation.UI.Grades
                 });
             }
 
+            saving = true;
+            saveButton.Enabled = false;
+
             try
             {
                 repository.SaveSheet(
@@ -522,12 +670,44 @@ namespace StudentInformation.UI.Grades
                     entries,
                     AppSession.Current == null ? "registrar" : AppSession.Current.Username);
 
+                dirty = false;
                 LoadSheet();
                 statusLabel.Text = "Drafts saved " + DateTime.Now.ToString("h:mm tt");
             }
             catch (Exception exception)
             {
                 Ui.ShowDataError(this, "The grades could not be saved.", exception);
+            }
+            finally
+            {
+                saving = false;
+                saveButton.Enabled = !locked;
+            }
+        }
+
+        private void NormalizeRatingCells()
+        {
+            loading = true;
+
+            try
+            {
+                foreach (DataGridViewRow row in grid.Rows)
+                {
+                    if (row.IsNewRow)
+                    {
+                        continue;
+                    }
+
+                    decimal? midterm = ParseNullable(row.Cells["Midterm"].Value);
+                    decimal? final = ParseNullable(row.Cells["Final"].Value);
+
+                    row.Cells["Midterm"].Value = midterm.HasValue ? (object)midterm.Value : DBNull.Value;
+                    row.Cells["Final"].Value = final.HasValue ? (object)final.Value : DBNull.Value;
+                }
+            }
+            finally
+            {
+                loading = false;
             }
         }
 

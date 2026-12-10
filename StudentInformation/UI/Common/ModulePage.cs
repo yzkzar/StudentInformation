@@ -36,6 +36,15 @@ namespace StudentInformation.UI.Common
         protected RoundedButton refreshButton;
         private Label emptyLabel;
         private TableLayoutPanel toolbar;
+        private ColumnStyle searchColumn;
+        private ColumnStyle filterColumn;
+        private ColumnStyle secondaryFilterColumn;
+        private bool filterVisible;
+        private bool secondaryFilterVisible;
+
+        private const float FilterColumnPercent = 18f;
+        private const float SecondaryFilterColumnPercent = 18f;
+        private const float StatusColumnPercent = 20f;
 
         protected ModulePage(
             string title,
@@ -65,7 +74,7 @@ namespace StudentInformation.UI.Common
             Panel header = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 84,
+                Height = AppTheme.Scale(this, 84),
                 BackColor = AppTheme.PageBackground
             };
 
@@ -84,8 +93,8 @@ namespace StudentInformation.UI.Common
                 AutoSize = false,
                 Font = AppTheme.Font(9f),
                 ForeColor = AppTheme.TextMuted,
-                Location = new Point(2, 34),
-                Size = new Size(620, 36)
+                Location = new Point(AppTheme.Scale(this, 2), AppTheme.Scale(this, 34)),
+                Size = new Size(AppTheme.Scale(this, 620), AppTheme.Scale(this, 36))
             };
 
             FlowLayoutPanel actions = new FlowLayoutPanel
@@ -128,6 +137,7 @@ namespace StudentInformation.UI.Common
                 new Point(Math.Max(0, header.ClientSize.Width - actions.Width), 4);
 
             toolbar = BuildToolbar();
+            UpdateToolbarColumns();
 
             card = new CardPanel
             {
@@ -265,8 +275,10 @@ namespace StudentInformation.UI.Common
         protected void SetFilterLabel(string text)
         {
             filterLabel.Text = text;
-            filterLabel.Visible = !string.IsNullOrEmpty(text);
-            filterBox.Visible = filterLabel.Visible;
+            filterVisible = !string.IsNullOrEmpty(text);
+            filterLabel.Visible = filterVisible;
+            filterBox.Visible = filterVisible;
+            UpdateToolbarColumns();
         }
 
         protected void SetFilterItems(params string[] items)
@@ -287,8 +299,10 @@ namespace StudentInformation.UI.Common
         protected void SetSecondaryFilterLabel(string text)
         {
             secondaryFilterLabel.Text = text;
-            secondaryFilterLabel.Visible = !string.IsNullOrEmpty(text);
-            secondaryFilterBox.Visible = secondaryFilterLabel.Visible;
+            secondaryFilterVisible = !string.IsNullOrEmpty(text);
+            secondaryFilterLabel.Visible = secondaryFilterVisible;
+            secondaryFilterBox.Visible = secondaryFilterVisible;
+            UpdateToolbarColumns();
         }
 
         protected void SetSecondaryFilterItems(params string[] items)
@@ -439,29 +453,41 @@ namespace StudentInformation.UI.Common
 
         private TableLayoutPanel BuildToolbar()
         {
+            int gap = AppTheme.Scale(this, 14);
+            int verticalMargin = AppTheme.Scale(this, 12);
+
             TableLayoutPanel panel = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 58,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 7,
                 RowCount = 1,
                 BackColor = AppTheme.PageBackground,
-                Margin = new Padding(0)
+                Margin = new Padding(0),
+                Padding = new Padding(0, AppTheme.Scale(this, 6), 0, AppTheme.Scale(this, 6))
             };
 
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58f));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 216f));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58f));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 176f));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58f));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 176f));
-            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            searchColumn = new ColumnStyle(SizeType.Percent, 100f - StatusColumnPercent);
+            filterColumn = new ColumnStyle(SizeType.Percent, 0f);
+            secondaryFilterColumn = new ColumnStyle(SizeType.Percent, 0f);
+
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            panel.ColumnStyles.Add(searchColumn);
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            panel.ColumnStyles.Add(filterColumn);
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            panel.ColumnStyles.Add(secondaryFilterColumn);
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, StatusColumnPercent));
 
             Label searchLabel = new Label
             {
                 Text = "Search",
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, 0, AppTheme.Scale(this, 10), 0),
                 Font = AppTheme.Font(8.5f, FontStyle.Bold),
                 ForeColor = AppTheme.Text
             };
@@ -472,7 +498,10 @@ namespace StudentInformation.UI.Common
                 Font = AppTheme.Font(9.5f),
                 BackColor = AppTheme.Surface,
                 ForeColor = AppTheme.Text,
-                Margin = new Padding(0, 12, 14, 12)
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                MinimumSize = new Size(AppTheme.Scale(this, 160), 0),
+                Margin = new Padding(0, verticalMargin, gap, verticalMargin),
+                AccessibleName = "Search records"
             };
 
             searchBox.TextChanged += (sender, args) =>
@@ -484,8 +513,9 @@ namespace StudentInformation.UI.Common
             filterLabel = new Label
             {
                 Text = string.Empty,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, 0, AppTheme.Scale(this, 10), 0),
                 Font = AppTheme.Font(8.5f, FontStyle.Bold),
                 ForeColor = AppTheme.Text,
                 Visible = false
@@ -498,8 +528,11 @@ namespace StudentInformation.UI.Common
                 Font = AppTheme.Font(9.5f),
                 BackColor = AppTheme.Surface,
                 ForeColor = AppTheme.Text,
-                Margin = new Padding(0, 12, 14, 12),
-                Visible = false
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                MinimumSize = new Size(AppTheme.Scale(this, 120), 0),
+                Margin = new Padding(0, verticalMargin, gap, verticalMargin),
+                Visible = false,
+                AccessibleName = "Filter"
             };
 
             filterBox.SelectedIndexChanged += (sender, args) =>
@@ -513,8 +546,9 @@ namespace StudentInformation.UI.Common
             secondaryFilterLabel = new Label
             {
                 Text = string.Empty,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, 0, AppTheme.Scale(this, 10), 0),
                 Font = AppTheme.Font(8.5f, FontStyle.Bold),
                 ForeColor = AppTheme.Text,
                 Visible = false
@@ -527,8 +561,11 @@ namespace StudentInformation.UI.Common
                 Font = AppTheme.Font(9.5f),
                 BackColor = AppTheme.Surface,
                 ForeColor = AppTheme.Text,
-                Margin = new Padding(0, 12, 14, 12),
-                Visible = false
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                MinimumSize = new Size(AppTheme.Scale(this, 120), 0),
+                Margin = new Padding(0, verticalMargin, gap, verticalMargin),
+                Visible = false,
+                AccessibleName = "Secondary filter"
             };
 
             secondaryFilterBox.SelectedIndexChanged += (sender, args) =>
@@ -545,7 +582,7 @@ namespace StudentInformation.UI.Common
                 TextAlign = ContentAlignment.MiddleRight,
                 Font = AppTheme.Font(8f),
                 ForeColor = AppTheme.TextMuted,
-                Padding = new Padding(0, 0, 4, 0)
+                Padding = new Padding(0, 0, AppTheme.Scale(this, 4), 0)
             };
 
             panel.Controls.Add(searchLabel, 0, 0);
@@ -557,6 +594,36 @@ namespace StudentInformation.UI.Common
             panel.Controls.Add(statusLabel, 6, 0);
 
             return panel;
+        }
+
+        /// <summary>
+        /// Gives the search box the space that hidden filter columns would
+        /// otherwise reserve, so pages without filters keep one full-width
+        /// search field instead of a dead gap.
+        /// </summary>
+        private void UpdateToolbarColumns()
+        {
+            if (toolbar == null || searchColumn == null)
+            {
+                return;
+            }
+
+            filterColumn.Width = filterVisible ? FilterColumnPercent : 0f;
+            secondaryFilterColumn.Width = secondaryFilterVisible ? SecondaryFilterColumnPercent : 0f;
+
+            float searchWidth = 100f - StatusColumnPercent;
+
+            if (filterVisible)
+            {
+                searchWidth -= FilterColumnPercent;
+            }
+
+            if (secondaryFilterVisible)
+            {
+                searchWidth -= SecondaryFilterColumnPercent;
+            }
+
+            searchColumn.Width = searchWidth;
         }
 
         private static RoundedButton CreateButton(string text, ButtonVariant variant, int width)

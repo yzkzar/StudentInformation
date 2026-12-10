@@ -22,7 +22,13 @@ namespace StudentInformation.UI.Attendance
         private readonly DataGridView summaryGrid;
         private readonly Label statusLabel;
         private readonly Label summaryLabel;
+        private readonly RoundedButton saveButton;
         private bool loading;
+        private bool saving;
+        private bool dirty;
+        private int appliedTermIndex = -1;
+        private int appliedSectionIndex = -1;
+        private DateTime appliedDate = DateTime.Today;
 
         public AttendancePage()
         {
@@ -55,27 +61,28 @@ namespace StudentInformation.UI.Attendance
             {
                 Dock = DockStyle.Top,
                 Height = 60,
-                ColumnCount = 8,
+                ColumnCount = 9,
                 RowCount = 1,
                 BackColor = AppTheme.PageBackground
             };
 
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 56f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 180f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 290f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 46f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120f));
-            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20f));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34f));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14f));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            toolbar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32f));
 
             Label termLabel = CreateToolbarLabel("Term");
-            termBox = CreateCombo();
-            termBox.SelectedIndexChanged += (sender, args) => LoadSections();
+            termBox = CreateCombo(150);
+            termBox.SelectedIndexChanged += (sender, args) => ChangeTerm();
 
             Label sectionLabel = CreateToolbarLabel("Section");
-            sectionBox = CreateCombo();
-            sectionBox.SelectedIndexChanged += (sender, args) => LoadSheet();
+            sectionBox = CreateCombo(220);
+            sectionBox.SelectedIndexChanged += (sender, args) => ChangeSection();
 
             Label dateLabel = CreateToolbarLabel("Date");
             datePicker = new DateTimePicker
@@ -83,29 +90,18 @@ namespace StudentInformation.UI.Attendance
                 Format = DateTimePickerFormat.Custom,
                 CustomFormat = "MMM d, yyyy",
                 Font = AppTheme.Font(9.5f),
-                Margin = new Padding(0, 12, 10, 12),
+                AutoSize = true,
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                MinimumSize = new Size(150, 0),
+                Margin = new Padding(0, 0, 12, 0),
                 MaxDate = DateTime.Today
             };
-            datePicker.ValueChanged += (sender, args) => LoadSheet();
+            datePicker.ValueChanged += (sender, args) => ChangeDate();
 
-            RoundedButton refreshButton = new RoundedButton
-            {
-                Text = "Refresh",
-                Variant = ButtonVariant.Ghost,
-                Height = 38,
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 10, 10, 10)
-            };
-            refreshButton.Click += (sender, args) => LoadSheet();
+            RoundedButton refreshButton = CreateToolbarButton("Refresh", ButtonVariant.Ghost);
+            refreshButton.Click += (sender, args) => RefreshSheet();
 
-            RoundedButton saveButton = new RoundedButton
-            {
-                Text = "Save sheet",
-                Variant = ButtonVariant.Primary,
-                Height = 38,
-                Dock = DockStyle.Fill,
-                Margin = new Padding(0, 10, 10, 10)
-            };
+            saveButton = CreateToolbarButton("Save sheet", ButtonVariant.Primary);
             saveButton.Click += (sender, args) => SaveSheet();
 
             statusLabel = new Label
@@ -209,14 +205,15 @@ namespace StudentInformation.UI.Attendance
             return new Label
             {
                 Text = text,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft,
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
                 Font = AppTheme.Font(8.5f, FontStyle.Bold),
-                ForeColor = AppTheme.Text
+                ForeColor = AppTheme.Text,
+                Margin = new Padding(0, 0, 8, 0)
             };
         }
 
-        private static ComboBox CreateCombo()
+        private static ComboBox CreateCombo(int minimumWidth)
         {
             return new ComboBox
             {
@@ -225,8 +222,148 @@ namespace StudentInformation.UI.Attendance
                 Font = AppTheme.Font(9.5f),
                 BackColor = AppTheme.Surface,
                 ForeColor = AppTheme.Text,
-                Margin = new Padding(0, 12, 12, 12)
+                AutoSize = true,
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                MinimumSize = new Size(minimumWidth, 0),
+                Margin = new Padding(0, 0, 12, 0)
             };
+        }
+
+        private static RoundedButton CreateToolbarButton(string text, ButtonVariant variant)
+        {
+            return new RoundedButton
+            {
+                Text = text,
+                Variant = variant,
+                Height = 38,
+                MinimumSize = new Size(84, 38),
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowOnly,
+                Anchor = AnchorStyles.Left,
+                Margin = new Padding(0, 0, 8, 0)
+            };
+        }
+
+        private bool ConfirmDiscard()
+        {
+            return !dirty || Ui.Confirm(this, "Discard the unsaved values on this sheet?", "Unsaved changes");
+        }
+
+        private void RestoreComboSelection(ComboBox combo, int index)
+        {
+            if (index < 0 || index >= combo.Items.Count)
+            {
+                return;
+            }
+
+            loading = true;
+
+            try
+            {
+                combo.SelectedIndex = index;
+            }
+            finally
+            {
+                loading = false;
+            }
+        }
+
+        private void ChangeTerm()
+        {
+            if (loading)
+            {
+                return;
+            }
+
+            if (!ConfirmDiscard())
+            {
+                RestoreComboSelection(termBox, appliedTermIndex);
+                return;
+            }
+
+            LoadSections();
+        }
+
+        private void ChangeSection()
+        {
+            if (loading)
+            {
+                return;
+            }
+
+            if (!ConfirmDiscard())
+            {
+                RestoreComboSelection(sectionBox, appliedSectionIndex);
+                return;
+            }
+
+            LoadSheet();
+        }
+
+        private void ChangeDate()
+        {
+            if (loading)
+            {
+                return;
+            }
+
+            if (!ConfirmDiscard())
+            {
+                loading = true;
+
+                try
+                {
+                    datePicker.Value = appliedDate;
+                }
+                finally
+                {
+                    loading = false;
+                }
+
+                return;
+            }
+
+            LoadSheet();
+        }
+
+        private void RefreshSheet()
+        {
+            if (!ConfirmDiscard())
+            {
+                return;
+            }
+
+            LoadSheet();
+        }
+
+        private void Grid_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (loading || e.RowIndex < 0 || e.ColumnIndex < 0)
+            {
+                return;
+            }
+
+            string column = grid.Columns[e.ColumnIndex].Name;
+
+            if (column == "Status" || column == "Remarks")
+            {
+                dirty = true;
+            }
+        }
+
+        private void Grid_CurrentCellDirtyStateChanged(object sender, EventArgs e)
+        {
+            if (!grid.IsCurrentCellDirty || grid.CurrentCell == null || grid.CurrentCell.ColumnIndex < 0)
+            {
+                return;
+            }
+
+            DataGridViewComboBoxColumn column = grid.Columns[grid.CurrentCell.ColumnIndex] as DataGridViewComboBoxColumn;
+
+            if (column != null)
+            {
+                grid.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
         }
 
         private void BuildColumns()
@@ -274,6 +411,8 @@ namespace StudentInformation.UI.Attendance
             grid.Columns.Add(name);
             grid.Columns.Add(status);
             grid.Columns.Add(remarks);
+            grid.CellValueChanged += Grid_CellValueChanged;
+            grid.CurrentCellDirtyStateChanged += Grid_CurrentCellDirtyStateChanged;
             grid.DataError += (sender, args) => args.ThrowException = false;
         }
 
@@ -303,6 +442,8 @@ namespace StudentInformation.UI.Attendance
                 {
                     termBox.SelectedIndex = selectedIndex;
                 }
+
+                appliedTermIndex = termBox.SelectedIndex;
             }
             finally
             {
@@ -334,6 +475,8 @@ namespace StudentInformation.UI.Attendance
                     return;
                 }
 
+                appliedTermIndex = termBox.SelectedIndex;
+
                 int? instructorId = AppSession.Current != null && AppSession.Current.IsInstructor
                     ? AppSession.Current.InstructorId
                     : null;
@@ -348,12 +491,6 @@ namespace StudentInformation.UI.Attendance
                 if (sectionBox.Items.Count > 0)
                 {
                     sectionBox.SelectedIndex = 0;
-                }
-                else
-                {
-                    grid.DataSource = null;
-                    summaryGrid.DataSource = null;
-                    statusLabel.Text = "No sections for this term";
                 }
             }
             finally
@@ -392,20 +529,42 @@ namespace StudentInformation.UI.Attendance
 
             if (sectionId == 0)
             {
+                grid.DataSource = null;
+                summaryGrid.DataSource = null;
+                dirty = false;
+                appliedSectionIndex = -1;
+
+                statusLabel.Text = SelectedTermId == 0
+                    ? "Select a term to load a section"
+                    : "No sections for this term";
+
                 return;
             }
+
+            loading = true;
 
             try
             {
                 DataTable table = repository.GetSheet(sectionId, datePicker.Value.Date);
                 grid.DataSource = table;
                 grid.ReadOnly = false;
-                statusLabel.Text = table.Rows.Count + (table.Rows.Count == 1 ? " student" : " students");
+
+                statusLabel.Text = table.Rows.Count == 0
+                    ? "No students enrolled in this section"
+                    : table.Rows.Count + (table.Rows.Count == 1 ? " student" : " students");
+
                 LoadSummary(sectionId);
+                dirty = false;
+                appliedSectionIndex = sectionBox.SelectedIndex;
+                appliedDate = datePicker.Value.Date;
             }
             catch (Exception exception)
             {
                 Ui.ShowDataError(this, "The attendance sheet could not be loaded.", exception);
+            }
+            finally
+            {
+                loading = false;
             }
         }
 
@@ -423,6 +582,11 @@ namespace StudentInformation.UI.Attendance
 
         private void SaveSheet()
         {
+            if (saving)
+            {
+                return;
+            }
+
             int sectionId = SelectedSectionId;
 
             if (sectionId == 0 || grid.DataSource == null)
@@ -482,15 +646,24 @@ namespace StudentInformation.UI.Attendance
                 });
             }
 
+            saving = true;
+            saveButton.Enabled = false;
+
             try
             {
                 repository.SaveSheet(sectionId, datePicker.Value.Date, entries);
+                dirty = false;
                 LoadSheet();
                 statusLabel.Text = "Saved " + DateTime.Now.ToString("h:mm tt");
             }
             catch (Exception exception)
             {
                 Ui.ShowDataError(this, "The attendance sheet could not be saved.", exception);
+            }
+            finally
+            {
+                saving = false;
+                saveButton.Enabled = true;
             }
         }
     }

@@ -14,7 +14,6 @@ namespace StudentInformation.UI.Common
     {
         private readonly IList<FormField> fields;
         private readonly Dictionary<string, Control> editors = new Dictionary<string, Control>();
-        private readonly Dictionary<string, FieldChoice> choiceLookup = new Dictionary<string, FieldChoice>();
         private readonly Label errorLabel;
         private readonly RoundedButton saveButton;
         private readonly RoundedButton cancelButton;
@@ -36,13 +35,27 @@ namespace StudentInformation.UI.Common
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
 
-            Panel header = new Panel
+            int gutter = AppTheme.Scale(this, 28);
+
+            TableLayoutPanel header = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 84,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                RowCount = 2,
                 BackColor = AppTheme.PageBackground,
-                Padding = new Padding(28, 16, 28, 0)
+                Padding = new Padding(
+                    gutter,
+                    AppTheme.Scale(this, 14),
+                    gutter,
+                    AppTheme.Scale(this, 6)),
+                Margin = new Padding(0)
             };
+
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            header.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            header.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             Label titleLabel = new Label
             {
@@ -50,73 +63,112 @@ namespace StudentInformation.UI.Common
                 AutoSize = true,
                 Font = AppTheme.Font(15f, FontStyle.Bold),
                 ForeColor = AppTheme.Navy,
-                Location = new Point(28, 16)
+                Margin = new Padding(0, 0, 0, AppTheme.Scale(this, 4))
             };
 
             Label subtitleLabel = new Label
             {
                 Text = subtitle ?? string.Empty,
-                AutoSize = false,
+                AutoSize = true,
                 Font = AppTheme.Font(8.5f),
                 ForeColor = AppTheme.TextMuted,
-                Location = new Point(30, 46),
-                Size = new Size(700, 32)
+                Margin = new Padding(0),
+                MaximumSize = new Size(AppTheme.Scale(this, 700), 0)
             };
 
-            header.Controls.Add(titleLabel);
-            header.Controls.Add(subtitleLabel);
+            header.Controls.Add(titleLabel, 0, 0);
+            header.Controls.Add(subtitleLabel, 0, 1);
+            header.Resize += (sender, args) => FitWrappingLabel(header, subtitleLabel);
 
-            Panel footer = new Panel
+            TableLayoutPanel footer = new TableLayoutPanel
             {
                 Dock = DockStyle.Bottom,
-                Height = 76,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                RowCount = 2,
                 BackColor = AppTheme.PageBackground,
-                Padding = new Padding(28, 8, 28, 16)
+                Padding = new Padding(
+                    gutter,
+                    AppTheme.Scale(this, 4),
+                    gutter,
+                    AppTheme.Scale(this, 12)),
+                Margin = new Padding(0)
             };
+
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            footer.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             errorLabel = new Label
             {
-                AutoSize = false,
+                AutoSize = true,
                 Font = AppTheme.Font(8.5f),
                 ForeColor = AppTheme.ErrorText,
-                Location = new Point(28, 4),
-                Size = new Size(470, 32)
+                Margin = new Padding(0, 0, 0, AppTheme.Scale(this, 4)),
+                MaximumSize = new Size(AppTheme.Scale(this, 700), 0)
             };
+
+            FlowLayoutPanel buttonRow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = false,
+                FlowDirection = FlowDirection.RightToLeft,
+                BackColor = AppTheme.PageBackground,
+                Margin = new Padding(0)
+            };
+
+            int buttonHeight = AppTheme.Scale(this, 40);
+            int buttonPadding = AppTheme.Scale(this, 18);
 
             saveButton = new RoundedButton
             {
                 Text = string.IsNullOrWhiteSpace(primaryText) ? "Save" : primaryText,
                 Variant = ButtonVariant.Primary,
-                Size = new Size(160, 40),
-                Location = new Point(500, 20),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(AppTheme.Scale(this, 120), buttonHeight),
+                Padding = new Padding(buttonPadding, 0, buttonPadding, 0),
+                Margin = new Padding(AppTheme.Scale(this, 8), 0, 0, 0)
             };
 
             cancelButton = new RoundedButton
             {
                 Text = "Cancel",
                 Variant = ButtonVariant.Secondary,
-                Size = new Size(120, 40),
-                Location = new Point(668, 20),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(AppTheme.Scale(this, 100), buttonHeight),
+                Padding = new Padding(buttonPadding, 0, buttonPadding, 0),
+                Margin = new Padding(0),
                 DialogResult = DialogResult.Cancel
             };
 
             saveButton.Click += SaveButton_Click;
 
-            footer.Controls.Add(errorLabel);
-            footer.Controls.Add(saveButton);
-            footer.Controls.Add(cancelButton);
+            buttonRow.Controls.Add(cancelButton);
+            buttonRow.Controls.Add(saveButton);
+
+            footer.Controls.Add(errorLabel, 0, 0);
+            footer.Controls.Add(buttonRow, 0, 1);
+            footer.Resize += (sender, args) => FitWrappingLabel(footer, errorLabel);
 
             Panel content = new Panel
             {
                 Dock = DockStyle.Fill,
                 AutoScroll = true,
                 BackColor = AppTheme.PageBackground,
-                Padding = new Padding(28, 4, 28, 8)
+                Padding = new Padding(
+                    gutter,
+                    AppTheme.Scale(this, 4),
+                    gutter,
+                    AppTheme.Scale(this, 8))
             };
 
             TableLayoutPanel grid = BuildFields();
+            grid.Location = new Point(content.Padding.Left, content.Padding.Top);
             content.Controls.Add(grid);
 
             Controls.Add(content);
@@ -126,8 +178,46 @@ namespace StudentInformation.UI.Common
             AcceptButton = saveButton;
             CancelButton = cancelButton;
 
-            ClientSize = new Size(816, Math.Min(700, 84 + 76 + grid.Height + 24));
-            content.Resize += (sender, args) => grid.Width = Math.Max(320, content.ClientSize.Width - content.Padding.Horizontal);
+            content.Resize += (sender, args) => grid.Width = Math.Max(
+                AppTheme.Scale(this, 320),
+                content.ClientSize.Width - content.Padding.Horizontal);
+
+            Size workingArea = Screen.PrimaryScreen.WorkingArea.Size;
+
+            int width = Math.Min(
+                AppTheme.Scale(this, 816),
+                Math.Max(AppTheme.Scale(this, 480), workingArea.Width - AppTheme.Scale(this, 64)));
+
+            // Lay out once at the final width so the auto-sized header and
+            // footer report their wrapped heights before the form is sized.
+            ClientSize = new Size(width, AppTheme.Scale(this, 420));
+            PerformLayout();
+
+            int contentHeight = grid.Height + content.Padding.Vertical + AppTheme.Scale(this, 2);
+            int preferredHeight = header.Height + footer.Height + contentHeight;
+            int maxHeight = Math.Max(
+                AppTheme.Scale(this, 360),
+                workingArea.Height - AppTheme.Scale(this, 64));
+            int height = Math.Max(
+                AppTheme.Scale(this, 280),
+                Math.Min(preferredHeight, maxHeight));
+
+            ClientSize = new Size(width, height);
+        }
+
+        /// <summary>
+        /// Caps a wrapping label to the width currently available so long
+        /// subtitles and validation messages grow in height instead of
+        /// clipping.
+        /// </summary>
+        private static void FitWrappingLabel(TableLayoutPanel container, Label label)
+        {
+            int width = container.ClientSize.Width - container.Padding.Horizontal;
+
+            if (width > 0 && label.MaximumSize.Width != width)
+            {
+                label.MaximumSize = new Size(width, 0);
+            }
         }
 
         public IDictionary<string, object> Values
@@ -154,13 +244,15 @@ namespace StudentInformation.UI.Common
         private TableLayoutPanel BuildFields()
         {
             int rowCount = (fields.Count + 1) / 2;
+            int rowGap = AppTheme.Scale(this, 8);
+
             TableLayoutPanel grid = new TableLayoutPanel
             {
                 ColumnCount = 2,
                 RowCount = Math.Max(1, rowCount),
                 AutoSize = false,
-                Width = 760,
-                Height = 10,
+                Width = AppTheme.Scale(this, 760),
+                Height = AppTheme.Scale(this, 10),
                 Margin = new Padding(0),
                 BackColor = AppTheme.PageBackground
             };
@@ -185,29 +277,34 @@ namespace StudentInformation.UI.Common
 
             for (int row = 0; row < rowCount; row++)
             {
-                grid.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeights[row] + 8));
-                totalHeight += rowHeights[row] + 8;
+                grid.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeights[row] + rowGap));
+                totalHeight += rowHeights[row] + rowGap;
             }
+
+            int columnGap = AppTheme.Scale(this, 10);
 
             for (int index = 0; index < panels.Length; index++)
             {
                 Panel panel = panels[index];
                 panel.Dock = DockStyle.Fill;
-                panel.Margin = new Padding(index % 2 == 0 ? 0 : 10, 0, index % 2 == 0 ? 10 : 0, 0);
+                panel.Margin = new Padding(index % 2 == 0 ? 0 : columnGap, 0, index % 2 == 0 ? columnGap : 0, 0);
                 grid.Controls.Add(panel, index % 2, index / 2);
             }
 
-            grid.Height = Math.Max(10, totalHeight);
+            grid.Height = Math.Max(AppTheme.Scale(this, 10), totalHeight);
             return grid;
         }
 
         private Panel BuildField(FormField field)
         {
+            int editorTop = AppTheme.Scale(this, 22);
+            int minimumEditorHeight = AppTheme.Scale(this, 26);
+
             Panel panel = new Panel
             {
                 BackColor = AppTheme.PageBackground,
                 Margin = new Padding(0),
-                Height = field.Kind == FieldKind.Multiline ? 112 : 78
+                Height = AppTheme.Scale(this, field.Kind == FieldKind.Multiline ? 112 : 78)
             };
 
             Label label = new Label
@@ -220,17 +317,17 @@ namespace StudentInformation.UI.Common
             };
 
             Control editor = CreateEditor(field);
-            editor.Location = new Point(0, 22);
-            editor.Width = 350;
+            editor.Location = new Point(0, editorTop);
+            editor.Width = AppTheme.Scale(this, 350);
 
             if (editor is TextBox && field.Kind != FieldKind.Multiline)
             {
-                editor.Height = 26;
+                editor.Height = minimumEditorHeight;
             }
 
             if (field.Kind == FieldKind.Multiline)
             {
-                editor.Height = 58;
+                editor.Height = AppTheme.Scale(this, 58);
             }
 
             Label help = new Label
@@ -239,8 +336,10 @@ namespace StudentInformation.UI.Common
                 AutoSize = false,
                 Font = AppTheme.Font(7.5f),
                 ForeColor = AppTheme.TextMuted,
-                Location = new Point(0, editor.Top + editor.Height + 3),
-                Height = 14
+                Location = new Point(
+                    0,
+                    editor.Top + Math.Max(editor.Height, minimumEditorHeight) + AppTheme.Scale(this, 3)),
+                Height = AppTheme.Scale(this, 14)
             };
 
             panel.Controls.Add(label);
@@ -249,8 +348,8 @@ namespace StudentInformation.UI.Common
 
             panel.Resize += (sender, args) =>
             {
-                editor.Width = Math.Max(120, panel.ClientSize.Width - 4);
-                help.Width = Math.Max(120, panel.ClientSize.Width - 4);
+                editor.Width = Math.Max(AppTheme.Scale(this, 120), panel.ClientSize.Width - AppTheme.Scale(this, 4));
+                help.Width = Math.Max(AppTheme.Scale(this, 120), panel.ClientSize.Width - AppTheme.Scale(this, 4));
             };
 
             editors[field.Name] = editor;
@@ -374,12 +473,7 @@ namespace StudentInformation.UI.Common
                         combo.Items.Add(choice);
                     }
 
-                    FieldChoice selected = FindChoice(field, field.Value);
-                    combo.SelectedItem = selected;
-                    choiceLookup[field.Name] = selected;
-                    combo.SelectedIndexChanged += (sender, args) =>
-                        choiceLookup[field.Name] = combo.SelectedItem as FieldChoice;
-
+                    combo.SelectedItem = FindChoice(field, field.Value);
                     return combo;
 
                 default:
@@ -491,7 +585,7 @@ namespace StudentInformation.UI.Common
 
         private void SaveButton_Click(object sender, EventArgs e)
         {
-            errorLabel.Text = string.Empty;
+            ShowError(null);
 
             foreach (FormField field in fields)
             {
@@ -532,7 +626,7 @@ namespace StudentInformation.UI.Common
 
                 if (!string.IsNullOrEmpty(crossMessage))
                 {
-                    errorLabel.Text = crossMessage;
+                    ShowError(crossMessage);
                     return;
                 }
             }
@@ -543,7 +637,7 @@ namespace StudentInformation.UI.Common
 
         private void Reject(FormField field, string message)
         {
-            errorLabel.Text = message;
+            ShowError(message);
             Control editor;
 
             if (editors.TryGetValue(field.Name, out editor))
@@ -557,6 +651,16 @@ namespace StudentInformation.UI.Common
                     textBox.SelectAll();
                 }
             }
+        }
+
+        /// <summary>
+        /// Shows or clears the footer message. The label wraps to the footer
+        /// width, so long validation messages grow the footer instead of
+        /// clipping.
+        /// </summary>
+        private void ShowError(string message)
+        {
+            errorLabel.Text = message ?? string.Empty;
         }
 
         private static string LowerFirst(string value)
