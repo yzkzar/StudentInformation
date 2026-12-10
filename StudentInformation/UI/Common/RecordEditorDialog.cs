@@ -1,0 +1,572 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+using StudentInformation.UI.Theme;
+
+namespace StudentInformation.UI.Common
+{
+    /// <summary>
+    /// Small, consistent editor used by the module pages. Fields are declared
+    /// with <see cref="FormField"/> so validation and layout stay in one place.
+    /// </summary>
+    internal sealed class RecordEditorDialog : Form
+    {
+        private readonly IList<FormField> fields;
+        private readonly Dictionary<string, Control> editors = new Dictionary<string, Control>();
+        private readonly Dictionary<string, FieldChoice> choiceLookup = new Dictionary<string, FieldChoice>();
+        private readonly Label errorLabel;
+        private readonly RoundedButton saveButton;
+        private readonly RoundedButton cancelButton;
+
+        public RecordEditorDialog(
+            string title,
+            string subtitle,
+            IEnumerable<FormField> fieldDefinitions,
+            string primaryText)
+        {
+            fields = new List<FormField>(fieldDefinitions);
+
+            Text = title;
+            Font = AppTheme.Font(9.75f);
+            BackColor = AppTheme.PageBackground;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+
+            Panel header = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 84,
+                BackColor = AppTheme.PageBackground,
+                Padding = new Padding(28, 16, 28, 0)
+            };
+
+            Label titleLabel = new Label
+            {
+                Text = title,
+                AutoSize = true,
+                Font = AppTheme.Font(15f, FontStyle.Bold),
+                ForeColor = AppTheme.Navy,
+                Location = new Point(28, 16)
+            };
+
+            Label subtitleLabel = new Label
+            {
+                Text = subtitle ?? string.Empty,
+                AutoSize = false,
+                Font = AppTheme.Font(8.5f),
+                ForeColor = AppTheme.TextMuted,
+                Location = new Point(30, 46),
+                Size = new Size(700, 32)
+            };
+
+            header.Controls.Add(titleLabel);
+            header.Controls.Add(subtitleLabel);
+
+            Panel footer = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 76,
+                BackColor = AppTheme.PageBackground,
+                Padding = new Padding(28, 8, 28, 16)
+            };
+
+            errorLabel = new Label
+            {
+                AutoSize = false,
+                Font = AppTheme.Font(8.5f),
+                ForeColor = AppTheme.ErrorText,
+                Location = new Point(28, 4),
+                Size = new Size(470, 32)
+            };
+
+            saveButton = new RoundedButton
+            {
+                Text = string.IsNullOrWhiteSpace(primaryText) ? "Save" : primaryText,
+                Variant = ButtonVariant.Primary,
+                Size = new Size(160, 40),
+                Location = new Point(500, 20),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+
+            cancelButton = new RoundedButton
+            {
+                Text = "Cancel",
+                Variant = ButtonVariant.Secondary,
+                Size = new Size(120, 40),
+                Location = new Point(668, 20),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                DialogResult = DialogResult.Cancel
+            };
+
+            saveButton.Click += SaveButton_Click;
+
+            footer.Controls.Add(errorLabel);
+            footer.Controls.Add(saveButton);
+            footer.Controls.Add(cancelButton);
+
+            Panel content = new Panel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                BackColor = AppTheme.PageBackground,
+                Padding = new Padding(28, 4, 28, 8)
+            };
+
+            TableLayoutPanel grid = BuildFields();
+            content.Controls.Add(grid);
+
+            Controls.Add(content);
+            Controls.Add(footer);
+            Controls.Add(header);
+
+            AcceptButton = saveButton;
+            CancelButton = cancelButton;
+
+            ClientSize = new Size(816, Math.Min(700, 84 + 76 + grid.Height + 24));
+            content.Resize += (sender, args) => grid.Width = Math.Max(320, content.ClientSize.Width - content.Padding.Horizontal);
+        }
+
+        public IDictionary<string, object> Values
+        {
+            get
+            {
+                Dictionary<string, object> values = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (FormField field in fields)
+                {
+                    values[field.Name] = ReadValue(field);
+                }
+
+                return values;
+            }
+        }
+
+        /// <summary>
+        /// Optional validation across several fields. Return null when the
+        /// combination is valid, or a message describing the fix.
+        /// </summary>
+        public Func<IDictionary<string, object>, string> CrossValidate { get; set; }
+
+        private TableLayoutPanel BuildFields()
+        {
+            int rowCount = (fields.Count + 1) / 2;
+            TableLayoutPanel grid = new TableLayoutPanel
+            {
+                ColumnCount = 2,
+                RowCount = Math.Max(1, rowCount),
+                AutoSize = false,
+                Width = 760,
+                Height = 10,
+                Margin = new Padding(0),
+                BackColor = AppTheme.PageBackground
+            };
+
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+
+            int[] rowHeights = new int[rowCount];
+            Panel[] panels = new Panel[fields.Count];
+
+            for (int index = 0; index < fields.Count; index++)
+            {
+                FormField field = fields[index];
+                Panel panel = BuildField(field);
+                panels[index] = panel;
+
+                int row = index / 2;
+                rowHeights[row] = Math.Max(rowHeights[row], panel.Height);
+            }
+
+            int totalHeight = 0;
+
+            for (int row = 0; row < rowCount; row++)
+            {
+                grid.RowStyles.Add(new RowStyle(SizeType.Absolute, rowHeights[row] + 8));
+                totalHeight += rowHeights[row] + 8;
+            }
+
+            for (int index = 0; index < panels.Length; index++)
+            {
+                Panel panel = panels[index];
+                panel.Dock = DockStyle.Fill;
+                panel.Margin = new Padding(index % 2 == 0 ? 0 : 10, 0, index % 2 == 0 ? 10 : 0, 0);
+                grid.Controls.Add(panel, index % 2, index / 2);
+            }
+
+            grid.Height = Math.Max(10, totalHeight);
+            return grid;
+        }
+
+        private Panel BuildField(FormField field)
+        {
+            Panel panel = new Panel
+            {
+                BackColor = AppTheme.PageBackground,
+                Margin = new Padding(0),
+                Height = field.Kind == FieldKind.Multiline ? 112 : 78
+            };
+
+            Label label = new Label
+            {
+                Text = field.Label + (field.Required ? " *" : string.Empty),
+                AutoSize = true,
+                Font = AppTheme.Font(8.5f, FontStyle.Bold),
+                ForeColor = AppTheme.Text,
+                Location = new Point(0, 0)
+            };
+
+            Control editor = CreateEditor(field);
+            editor.Location = new Point(0, 22);
+            editor.Width = 350;
+
+            if (editor is TextBox && field.Kind != FieldKind.Multiline)
+            {
+                editor.Height = 26;
+            }
+
+            if (field.Kind == FieldKind.Multiline)
+            {
+                editor.Height = 58;
+            }
+
+            Label help = new Label
+            {
+                Text = field.HelpText ?? string.Empty,
+                AutoSize = false,
+                Font = AppTheme.Font(7.5f),
+                ForeColor = AppTheme.TextMuted,
+                Location = new Point(0, editor.Top + editor.Height + 3),
+                Height = 14
+            };
+
+            panel.Controls.Add(label);
+            panel.Controls.Add(editor);
+            panel.Controls.Add(help);
+
+            panel.Resize += (sender, args) =>
+            {
+                editor.Width = Math.Max(120, panel.ClientSize.Width - 4);
+                help.Width = Math.Max(120, panel.ClientSize.Width - 4);
+            };
+
+            editors[field.Name] = editor;
+            return panel;
+        }
+
+        private Control CreateEditor(FormField field)
+        {
+            switch (field.Kind)
+            {
+                case FieldKind.Multiline:
+                    return new TextBox
+                    {
+                        Multiline = true,
+                        ScrollBars = ScrollBars.Vertical,
+                        BorderStyle = BorderStyle.FixedSingle,
+                        BackColor = AppTheme.Surface,
+                        ForeColor = AppTheme.Text,
+                        Font = AppTheme.Font(9.5f),
+                        MaxLength = field.MaxLength,
+                        Text = field.Value == null ? string.Empty : Convert.ToString(field.Value)
+                    };
+
+                case FieldKind.Integer:
+                    return new NumericUpDown
+                    {
+                        Minimum = field.Minimum,
+                        Maximum = field.Maximum,
+                        DecimalPlaces = 0,
+                        BorderStyle = BorderStyle.FixedSingle,
+                        BackColor = AppTheme.Surface,
+                        ForeColor = AppTheme.Text,
+                        Font = AppTheme.Font(9.5f),
+                        Value = field.Value == null ? Math.Max(field.Minimum, 0m) : Clamp(field, Convert.ToDecimal(field.Value))
+                    };
+
+                case FieldKind.Decimal:
+                    return new NumericUpDown
+                    {
+                        Minimum = field.Minimum,
+                        Maximum = field.Maximum,
+                        DecimalPlaces = Math.Max(0, field.DecimalPlaces),
+                        Increment = field.DecimalPlaces > 0 ? 0.25m : 1m,
+                        BorderStyle = BorderStyle.FixedSingle,
+                        BackColor = AppTheme.Surface,
+                        ForeColor = AppTheme.Text,
+                        Font = AppTheme.Font(9.5f),
+                        Value = field.Value == null ? Math.Max(field.Minimum, 0m) : Clamp(field, Convert.ToDecimal(field.Value))
+                    };
+
+                case FieldKind.Date:
+                    DateTimePicker picker = new DateTimePicker
+                    {
+                        Format = DateTimePickerFormat.Custom,
+                        CustomFormat = "MMM d, yyyy",
+                        Font = AppTheme.Font(9.5f),
+                        ShowCheckBox = !field.Required
+                    };
+
+                    DateTime? date = field.Value as DateTime?;
+
+                    if (date.HasValue)
+                    {
+                        picker.Value = date.Value;
+                        picker.Checked = true;
+                    }
+                    else if (!field.Required)
+                    {
+                        picker.Checked = false;
+                    }
+                    else
+                    {
+                        picker.Value = DateTime.Today;
+                    }
+
+                    return picker;
+
+                case FieldKind.Time:
+                    DateTimePicker timePicker = new DateTimePicker
+                    {
+                        Format = DateTimePickerFormat.Custom,
+                        CustomFormat = "h:mm tt",
+                        ShowUpDown = true,
+                        Font = AppTheme.Font(9.5f)
+                    };
+
+                    if (field.Value is TimeSpan)
+                    {
+                        timePicker.Value = DateTime.Today.Add((TimeSpan)field.Value);
+                    }
+                    else if (field.Value is DateTime)
+                    {
+                        timePicker.Value = (DateTime)field.Value;
+                    }
+
+                    return timePicker;
+
+                case FieldKind.Check:
+                    return new CheckBox
+                    {
+                        Text = field.HelpText ?? "Yes",
+                        Checked = field.Value != null && Convert.ToBoolean(field.Value),
+                        AutoSize = true,
+                        Font = AppTheme.Font(9f),
+                        ForeColor = AppTheme.Text,
+                        Location = new Point(0, 2)
+                    };
+
+                case FieldKind.Choice:
+                    ComboBox combo = new ComboBox
+                    {
+                        DropDownStyle = ComboBoxStyle.DropDownList,
+                        FlatStyle = FlatStyle.Flat,
+                        BackColor = AppTheme.Surface,
+                        ForeColor = AppTheme.Text,
+                        Font = AppTheme.Font(9.5f)
+                    };
+
+                    foreach (FieldChoice choice in field.Choices)
+                    {
+                        combo.Items.Add(choice);
+                    }
+
+                    FieldChoice selected = FindChoice(field, field.Value);
+                    combo.SelectedItem = selected;
+                    choiceLookup[field.Name] = selected;
+                    combo.SelectedIndexChanged += (sender, args) =>
+                        choiceLookup[field.Name] = combo.SelectedItem as FieldChoice;
+
+                    return combo;
+
+                default:
+                    return new TextBox
+                    {
+                        BorderStyle = BorderStyle.FixedSingle,
+                        BackColor = AppTheme.Surface,
+                        ForeColor = AppTheme.Text,
+                        Font = AppTheme.Font(9.5f),
+                        MaxLength = field.MaxLength,
+                        UseSystemPasswordChar = field.Secret,
+                        Text = field.Value == null ? string.Empty : Convert.ToString(field.Value)
+                    };
+            }
+        }
+
+        private static FieldChoice FindChoice(FormField field, object value)
+        {
+            foreach (FieldChoice choice in field.Choices)
+            {
+                if (Equals(choice.Value, value))
+                {
+                    return choice;
+                }
+            }
+
+            if (value is int && field.Choices.Count > 0)
+            {
+                int number = Convert.ToInt32(value);
+
+                foreach (FieldChoice choice in field.Choices)
+                {
+                    if (choice.Value != null && Convert.ToInt32(choice.Value) == number)
+                    {
+                        return choice;
+                    }
+                }
+            }
+
+            return field.Choices.Count > 0 ? field.Choices[0] : null;
+        }
+
+        private static decimal Clamp(FormField field, decimal value)
+        {
+            if (value < field.Minimum)
+            {
+                return field.Minimum;
+            }
+
+            if (value > field.Maximum)
+            {
+                return field.Maximum;
+            }
+
+            return value;
+        }
+
+        private object ReadValue(FormField field)
+        {
+            Control editor;
+
+            if (!editors.TryGetValue(field.Name, out editor))
+            {
+                return null;
+            }
+
+            if (editor is NumericUpDown)
+            {
+                decimal value = ((NumericUpDown)editor).Value;
+
+                if (field.Kind == FieldKind.Integer)
+                {
+                    return (int)value;
+                }
+
+                return value;
+            }
+
+            if (editor is DateTimePicker)
+            {
+                DateTimePicker picker = (DateTimePicker)editor;
+
+                if (field.Kind == FieldKind.Time)
+                {
+                    return picker.Value.TimeOfDay;
+                }
+
+                if (!field.Required && !picker.Checked)
+                {
+                    return null;
+                }
+
+                return picker.Value.Date;
+            }
+
+            if (editor is CheckBox)
+            {
+                return ((CheckBox)editor).Checked;
+            }
+
+            if (editor is ComboBox)
+            {
+                FieldChoice choice = ((ComboBox)editor).SelectedItem as FieldChoice;
+                return choice == null ? null : choice.Value;
+            }
+
+            return editor.Text;
+        }
+
+        private void SaveButton_Click(object sender, EventArgs e)
+        {
+            errorLabel.Text = string.Empty;
+
+            foreach (FormField field in fields)
+            {
+                object value = ReadValue(field);
+
+                if (field.Required)
+                {
+                    if (value == null ||
+                        (value is string && string.IsNullOrWhiteSpace((string)value)) ||
+                        (field.Kind == FieldKind.Choice && value == null))
+                    {
+                        Reject(field, "Enter " + LowerFirst(field.Label) + ".");
+                        return;
+                    }
+                }
+
+                if (value is string && ((string)value).Trim().Length > field.MaxLength)
+                {
+                    Reject(field, field.Label + " is too long.");
+                    return;
+                }
+
+                if (field.Validate != null)
+                {
+                    string message = field.Validate(value);
+
+                    if (!string.IsNullOrEmpty(message))
+                    {
+                        Reject(field, message);
+                        return;
+                    }
+                }
+            }
+
+            if (CrossValidate != null)
+            {
+                string crossMessage = CrossValidate(Values);
+
+                if (!string.IsNullOrEmpty(crossMessage))
+                {
+                    errorLabel.Text = crossMessage;
+                    return;
+                }
+            }
+
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
+        private void Reject(FormField field, string message)
+        {
+            errorLabel.Text = message;
+            Control editor;
+
+            if (editors.TryGetValue(field.Name, out editor))
+            {
+                editor.Focus();
+
+                TextBox textBox = editor as TextBox;
+
+                if (textBox != null)
+                {
+                    textBox.SelectAll();
+                }
+            }
+        }
+
+        private static string LowerFirst(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return "a value";
+            }
+
+            return char.ToLowerInvariant(value[0]) + value.Substring(1);
+        }
+    }
+}

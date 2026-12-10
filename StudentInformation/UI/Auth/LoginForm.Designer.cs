@@ -28,192 +28,289 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.label1 = new System.Windows.Forms.Label();
-            this.panel1 = new System.Windows.Forms.Panel();
+            this.card = new StudentInformation.UI.Theme.CardPanel();
+            this.brandMark = new StudentInformation.UI.Theme.BrandMark();
+            this.brandName = new System.Windows.Forms.Label();
+            this.brandSystem = new System.Windows.Forms.Label();
+            this.headingLabel = new System.Windows.Forms.Label();
+            this.leadLabel = new System.Windows.Forms.Label();
+            this.alertPanel = new StudentInformation.UI.Theme.CardPanel();
+            this.alertLabel = new System.Windows.Forms.Label();
+            this.emailLabel = new System.Windows.Forms.Label();
+            this.emailField = new StudentInformation.UI.Theme.FlatTextBox();
+            this.passwordLabel = new System.Windows.Forms.Label();
+            this.passwordField = new StudentInformation.UI.Theme.FlatTextBox();
             this.showPasswordCheckBox = new System.Windows.Forms.CheckBox();
-            this.loginButton = new System.Windows.Forms.Button();
-            this.panel5 = new System.Windows.Forms.Panel();
-            this.panel6 = new System.Windows.Forms.Panel();
-            this.passwordTextBox = new System.Windows.Forms.TextBox();
-            this.label5 = new System.Windows.Forms.Label();
-            this.panel2 = new System.Windows.Forms.Panel();
-            this.panel4 = new System.Windows.Forms.Panel();
-            this.emailTextBox = new System.Windows.Forms.TextBox();
-            this.label3 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
-            this.panel1.SuspendLayout();
-            this.panel5.SuspendLayout();
-            this.panel2.SuspendLayout();
+            this.loginButton = new StudentInformation.UI.Theme.RoundedButton();
+            this.noticeLabel = new System.Windows.Forms.Label();
+            this.footerLabel = new System.Windows.Forms.Label();
+            this.card.SuspendLayout();
+            this.alertPanel.SuspendLayout();
             this.SuspendLayout();
-            //
-            // label1
-            //
-            this.label1.Location = new System.Drawing.Point(0, 0);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(100, 23);
-            this.label1.TabIndex = 2;
-            //
-            // panel1
-            //
-            this.panel1.BackColor = System.Drawing.Color.White;
-            this.panel1.Controls.Add(this.showPasswordCheckBox);
-            this.panel1.Controls.Add(this.loginButton);
-            this.panel1.Controls.Add(this.panel5);
-            this.panel1.Controls.Add(this.label5);
-            this.panel1.Controls.Add(this.panel2);
-            this.panel1.Controls.Add(this.label3);
-            this.panel1.Controls.Add(this.label2);
-            this.panel1.Location = new System.Drawing.Point(263, -1);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(431, 652);
-            this.panel1.TabIndex = 1;
-            //
+            // 
+            // card
+            // 
+            this.card.BackColor = System.Drawing.Color.White;
+            this.card.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(229)))), ((int)(((byte)(239)))));
+            this.card.Controls.Add(this.brandMark);
+            this.card.Controls.Add(this.brandName);
+            this.card.Controls.Add(this.brandSystem);
+            this.card.Controls.Add(this.headingLabel);
+            this.card.Controls.Add(this.leadLabel);
+            this.card.Controls.Add(this.alertPanel);
+            this.card.Controls.Add(this.emailLabel);
+            this.card.Controls.Add(this.emailField);
+            this.card.Controls.Add(this.passwordLabel);
+            this.card.Controls.Add(this.passwordField);
+            this.card.Controls.Add(this.showPasswordCheckBox);
+            this.card.Controls.Add(this.loginButton);
+            this.card.Controls.Add(this.noticeLabel);
+            this.card.Location = new System.Drawing.Point(362, 75);
+            this.card.Margin = new System.Windows.Forms.Padding(4);
+            this.card.Name = "card";
+            this.card.Padding = new System.Windows.Forms.Padding(20);
+            this.card.Radius = 14;
+            this.card.Size = new System.Drawing.Size(575, 668);
+            this.card.SurfaceColor = System.Drawing.Color.White;
+            this.card.TabIndex = 0;
+            // 
+            // brandMark
+            // 
+            this.brandMark.AccessibleName = "Northbridge College";
+            this.brandMark.AccessibleRole = System.Windows.Forms.AccessibleRole.Graphic;
+            this.brandMark.BackColor = System.Drawing.Color.Transparent;
+            this.brandMark.Location = new System.Drawing.Point(50, 42);
+            this.brandMark.Margin = new System.Windows.Forms.Padding(4);
+            this.brandMark.MarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(54)))), ((int)(((byte)(93)))));
+            this.brandMark.Name = "brandMark";
+            this.brandMark.Size = new System.Drawing.Size(55, 55);
+            this.brandMark.TabIndex = 0;
+            // 
+            // brandName
+            // 
+            this.brandName.AutoSize = true;
+            this.brandName.Font = new System.Drawing.Font("Century Gothic", 10.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.brandName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(54)))), ((int)(((byte)(93)))));
+            this.brandName.Location = new System.Drawing.Point(120, 48);
+            this.brandName.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.brandName.Name = "brandName";
+            this.brandName.Size = new System.Drawing.Size(190, 22);
+            this.brandName.TabIndex = 1;
+            this.brandName.Text = "Northbridge College";
+            this.brandName.Click += new System.EventHandler(this.brandName_Click);
+            // 
+            // brandSystem
+            // 
+            this.brandSystem.AutoSize = true;
+            this.brandSystem.Font = new System.Drawing.Font("Century Gothic", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.brandSystem.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(113)))), ((int)(((byte)(128)))), ((int)(((byte)(150)))));
+            this.brandSystem.Location = new System.Drawing.Point(120, 75);
+            this.brandSystem.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.brandSystem.Name = "brandSystem";
+            this.brandSystem.Size = new System.Drawing.Size(196, 19);
+            this.brandSystem.TabIndex = 2;
+            this.brandSystem.Text = "Student Information System";
+            // 
+            // headingLabel
+            // 
+            this.headingLabel.AutoSize = true;
+            this.headingLabel.Font = new System.Drawing.Font("Century Gothic", 20F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.headingLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(54)))), ((int)(((byte)(93)))));
+            this.headingLabel.Location = new System.Drawing.Point(48, 135);
+            this.headingLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.headingLabel.Name = "headingLabel";
+            this.headingLabel.Size = new System.Drawing.Size(272, 40);
+            this.headingLabel.TabIndex = 3;
+            this.headingLabel.Text = "Welcome back";
+            this.headingLabel.Click += new System.EventHandler(this.headingLabel_Click);
+            // 
+            // leadLabel
+            // 
+            this.leadLabel.Font = new System.Drawing.Font("Century Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.leadLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(113)))), ((int)(((byte)(128)))), ((int)(((byte)(150)))));
+            this.leadLabel.Location = new System.Drawing.Point(50, 190);
+            this.leadLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.leadLabel.Name = "leadLabel";
+            this.leadLabel.Size = new System.Drawing.Size(475, 50);
+            this.leadLabel.TabIndex = 4;
+            this.leadLabel.Text = "Sign in with the account issued by the Office of the Registrar.";
+            // 
+            // alertPanel
+            // 
+            this.alertPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(237)))), ((int)(((byte)(236)))));
+            this.alertPanel.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(201)))), ((int)(((byte)(199)))));
+            this.alertPanel.Controls.Add(this.alertLabel);
+            this.alertPanel.Location = new System.Drawing.Point(50, 255);
+            this.alertPanel.Margin = new System.Windows.Forms.Padding(4);
+            this.alertPanel.Name = "alertPanel";
+            this.alertPanel.Padding = new System.Windows.Forms.Padding(20);
+            this.alertPanel.Radius = 8;
+            this.alertPanel.Size = new System.Drawing.Size(475, 65);
+            this.alertPanel.SurfaceColor = System.Drawing.Color.FromArgb(((int)(((byte)(251)))), ((int)(((byte)(237)))), ((int)(((byte)(236)))));
+            this.alertPanel.TabIndex = 5;
+            this.alertPanel.Visible = false;
+            // 
+            // alertLabel
+            // 
+            this.alertLabel.Font = new System.Drawing.Font("Century Gothic", 8.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.alertLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(179)))), ((int)(((byte)(63)))), ((int)(((byte)(59)))));
+            this.alertLabel.Location = new System.Drawing.Point(15, 5);
+            this.alertLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.alertLabel.Name = "alertLabel";
+            this.alertLabel.Size = new System.Drawing.Size(445, 55);
+            this.alertLabel.TabIndex = 0;
+            this.alertLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // emailLabel
+            // 
+            this.emailLabel.AutoSize = true;
+            this.emailLabel.Font = new System.Drawing.Font("Century Gothic", 8.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.emailLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(52)))), ((int)(((byte)(71)))));
+            this.emailLabel.Location = new System.Drawing.Point(50, 258);
+            this.emailLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.emailLabel.Name = "emailLabel";
+            this.emailLabel.Size = new System.Drawing.Size(144, 18);
+            this.emailLabel.TabIndex = 6;
+            this.emailLabel.Text = "Email or username";
+            // 
+            // emailField
+            // 
+            this.emailField.BackColor = System.Drawing.Color.White;
+            this.emailField.IsInvalid = false;
+            this.emailField.Location = new System.Drawing.Point(50, 285);
+            this.emailField.Margin = new System.Windows.Forms.Padding(4);
+            this.emailField.MaxLength = 255;
+            this.emailField.Name = "emailField";
+            this.emailField.Padding = new System.Windows.Forms.Padding(15, 0, 15, 0);
+            this.emailField.PlaceholderText = "Enter your email or username";
+            this.emailField.ReadOnly = false;
+            this.emailField.Size = new System.Drawing.Size(475, 52);
+            this.emailField.TabIndex = 7;
+            this.emailField.UseSystemPasswordChar = false;
+            this.emailField.InputTextChanged += new System.EventHandler(this.Field_InputTextChanged);
+            // 
+            // passwordLabel
+            // 
+            this.passwordLabel.AutoSize = true;
+            this.passwordLabel.Font = new System.Drawing.Font("Century Gothic", 8.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.passwordLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(52)))), ((int)(((byte)(71)))));
+            this.passwordLabel.Location = new System.Drawing.Point(50, 355);
+            this.passwordLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.passwordLabel.Name = "passwordLabel";
+            this.passwordLabel.Size = new System.Drawing.Size(75, 18);
+            this.passwordLabel.TabIndex = 8;
+            this.passwordLabel.Text = "Password";
+            // 
+            // passwordField
+            // 
+            this.passwordField.BackColor = System.Drawing.Color.White;
+            this.passwordField.IsInvalid = false;
+            this.passwordField.Location = new System.Drawing.Point(50, 382);
+            this.passwordField.Margin = new System.Windows.Forms.Padding(4);
+            this.passwordField.MaxLength = 255;
+            this.passwordField.Name = "passwordField";
+            this.passwordField.Padding = new System.Windows.Forms.Padding(15, 0, 15, 0);
+            this.passwordField.PlaceholderText = "Enter your password";
+            this.passwordField.ReadOnly = false;
+            this.passwordField.Size = new System.Drawing.Size(475, 52);
+            this.passwordField.TabIndex = 9;
+            this.passwordField.UseSystemPasswordChar = true;
+            this.passwordField.InputTextChanged += new System.EventHandler(this.Field_InputTextChanged);
+            // 
             // showPasswordCheckBox
-            //
+            // 
             this.showPasswordCheckBox.AutoSize = true;
-            this.showPasswordCheckBox.Font = new System.Drawing.Font("Century Gothic", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.showPasswordCheckBox.Location = new System.Drawing.Point(57, 392);
+            this.showPasswordCheckBox.Font = new System.Drawing.Font("Century Gothic", 8.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.showPasswordCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(113)))), ((int)(((byte)(128)))), ((int)(((byte)(150)))));
+            this.showPasswordCheckBox.Location = new System.Drawing.Point(50, 450);
+            this.showPasswordCheckBox.Margin = new System.Windows.Forms.Padding(4);
             this.showPasswordCheckBox.Name = "showPasswordCheckBox";
-            this.showPasswordCheckBox.Size = new System.Drawing.Size(130, 21);
-            this.showPasswordCheckBox.TabIndex = 8;
-            this.showPasswordCheckBox.Text = "Show Password";
+            this.showPasswordCheckBox.Size = new System.Drawing.Size(146, 24);
+            this.showPasswordCheckBox.TabIndex = 10;
+            this.showPasswordCheckBox.Text = "Show password";
             this.showPasswordCheckBox.UseVisualStyleBackColor = true;
             this.showPasswordCheckBox.CheckedChanged += new System.EventHandler(this.showPasswordCheckBox_CheckedChanged);
-            //
+            // 
             // loginButton
-            //
-            this.loginButton.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(187)))), ((int)(((byte)(238)))));
-            this.loginButton.FlatAppearance.BorderSize = 0;
+            // 
+            this.loginButton.BackColor = System.Drawing.Color.Transparent;
+            this.loginButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.loginButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.loginButton.ForeColor = System.Drawing.Color.White;
-            this.loginButton.Location = new System.Drawing.Point(53, 425);
+            this.loginButton.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.loginButton.Location = new System.Drawing.Point(50, 495);
+            this.loginButton.Margin = new System.Windows.Forms.Padding(4);
             this.loginButton.Name = "loginButton";
-            this.loginButton.Size = new System.Drawing.Size(327, 37);
-            this.loginButton.TabIndex = 7;
-            this.loginButton.Text = "LOGIN";
+            this.loginButton.Radius = 8;
+            this.loginButton.Size = new System.Drawing.Size(475, 55);
+            this.loginButton.TabIndex = 11;
+            this.loginButton.Text = "Sign in";
             this.loginButton.UseVisualStyleBackColor = false;
+            this.loginButton.Variant = StudentInformation.UI.Theme.ButtonVariant.Primary;
             this.loginButton.Click += new System.EventHandler(this.loginButton_Click);
-            //
-            // panel5
-            //
-            this.panel5.Controls.Add(this.panel6);
-            this.panel5.Controls.Add(this.passwordTextBox);
-            this.panel5.Location = new System.Drawing.Point(52, 348);
-            this.panel5.Name = "panel5";
-            this.panel5.Size = new System.Drawing.Size(329, 36);
-            this.panel5.TabIndex = 6;
-            //
-            // panel6
-            //
-            this.panel6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(187)))), ((int)(((byte)(238)))));
-            this.panel6.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panel6.Location = new System.Drawing.Point(0, 35);
-            this.panel6.Name = "panel6";
-            this.panel6.Size = new System.Drawing.Size(329, 1);
-            this.panel6.TabIndex = 5;
-            //
-            // passwordTextBox
-            //
-            this.passwordTextBox.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.passwordTextBox.Location = new System.Drawing.Point(5, 8);
-            this.passwordTextBox.Name = "passwordTextBox";
-            this.passwordTextBox.Size = new System.Drawing.Size(318, 21);
-            this.passwordTextBox.TabIndex = 3;
-            //
-            // label5
-            //
-            this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("Century Gothic", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.Location = new System.Drawing.Point(52, 327);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(88, 21);
-            this.label5.TabIndex = 5;
-            this.label5.Text = "Password";
-            //
-            // panel2
-            //
-            this.panel2.Controls.Add(this.panel4);
-            this.panel2.Controls.Add(this.emailTextBox);
-            this.panel2.Location = new System.Drawing.Point(52, 272);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(329, 36);
-            this.panel2.TabIndex = 2;
-            //
-            // panel4
-            //
-            this.panel4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(136)))), ((int)(((byte)(187)))), ((int)(((byte)(238)))));
-            this.panel4.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panel4.Location = new System.Drawing.Point(0, 35);
-            this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(329, 1);
-            this.panel4.TabIndex = 5;
-            //
-            // emailTextBox
-            //
-            this.emailTextBox.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.emailTextBox.Location = new System.Drawing.Point(5, 8);
-            this.emailTextBox.Name = "emailTextBox";
-            this.emailTextBox.Size = new System.Drawing.Size(318, 21);
-            this.emailTextBox.TabIndex = 3;
-            //
-            // label3
-            //
-            this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Century Gothic", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(52, 251);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(52, 21);
-            this.label3.TabIndex = 1;
-            this.label3.Text = "Email";
-            //
-            // label2
-            //
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Century Gothic", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(130, 183);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(210, 31);
-            this.label2.TabIndex = 0;
-            this.label2.Text = "Welcome back!";
-            //
+            // 
+            // noticeLabel
+            // 
+            this.noticeLabel.Font = new System.Drawing.Font("Century Gothic", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.noticeLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(113)))), ((int)(((byte)(128)))), ((int)(((byte)(150)))));
+            this.noticeLabel.Location = new System.Drawing.Point(50, 570);
+            this.noticeLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.noticeLabel.Name = "noticeLabel";
+            this.noticeLabel.Size = new System.Drawing.Size(475, 50);
+            this.noticeLabel.TabIndex = 12;
+            this.noticeLabel.Text = "Authorized users only. Accounts are managed by the Office of the Registrar.";
+            // 
+            // footerLabel
+            // 
+            this.footerLabel.AutoSize = true;
+            this.footerLabel.Font = new System.Drawing.Font("Century Gothic", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.footerLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(113)))), ((int)(((byte)(128)))), ((int)(((byte)(150)))));
+            this.footerLabel.Location = new System.Drawing.Point(408, 845);
+            this.footerLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.footerLabel.Name = "footerLabel";
+            this.footerLabel.Size = new System.Drawing.Size(348, 19);
+            this.footerLabel.TabIndex = 1;
+            this.footerLabel.Text = "Northbridge College · Student Information System";
+            // 
             // LoginForm
-            //
-            this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 21F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(246)))), ((int)(((byte)(240)))), ((int)(((byte)(241)))));
-            this.ClientSize = new System.Drawing.Size(950, 650);
-            this.Controls.Add(this.panel1);
-            this.Controls.Add(this.label1);
-            this.Font = new System.Drawing.Font("Century Gothic", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
+            // 
+            this.AcceptButton = this.loginButton;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(120F, 120F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(248)))), ((int)(((byte)(252)))));
+            this.ClientSize = new System.Drawing.Size(1300, 900);
+            this.Controls.Add(this.card);
+            this.Controls.Add(this.footerLabel);
+            this.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Margin = new System.Windows.Forms.Padding(4);
+            this.MinimumSize = new System.Drawing.Size(1120, 863);
             this.Name = "LoginForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.panel1.ResumeLayout(false);
-            this.panel1.PerformLayout();
-            this.panel5.ResumeLayout(false);
-            this.panel5.PerformLayout();
-            this.panel2.ResumeLayout(false);
-            this.panel2.PerformLayout();
+            this.Text = "Student Information System — Sign in";
+            this.card.ResumeLayout(false);
+            this.card.PerformLayout();
+            this.alertPanel.ResumeLayout(false);
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Panel panel1;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.Panel panel2;
-        private System.Windows.Forms.TextBox emailTextBox;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.Panel panel4;
-        private System.Windows.Forms.Panel panel5;
-        private System.Windows.Forms.Panel panel6;
-        private System.Windows.Forms.TextBox passwordTextBox;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.Button loginButton;
+        private StudentInformation.UI.Theme.CardPanel card;
+        private StudentInformation.UI.Theme.BrandMark brandMark;
+        private System.Windows.Forms.Label brandName;
+        private System.Windows.Forms.Label brandSystem;
+        private System.Windows.Forms.Label headingLabel;
+        private System.Windows.Forms.Label leadLabel;
+        private StudentInformation.UI.Theme.CardPanel alertPanel;
+        private System.Windows.Forms.Label alertLabel;
+        private System.Windows.Forms.Label emailLabel;
+        private StudentInformation.UI.Theme.FlatTextBox emailField;
+        private System.Windows.Forms.Label passwordLabel;
+        private StudentInformation.UI.Theme.FlatTextBox passwordField;
         private System.Windows.Forms.CheckBox showPasswordCheckBox;
+        private StudentInformation.UI.Theme.RoundedButton loginButton;
+        private System.Windows.Forms.Label noticeLabel;
+        private System.Windows.Forms.Label footerLabel;
     }
 }
-

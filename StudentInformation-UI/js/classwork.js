@@ -280,11 +280,11 @@
       }
 
       sheet.innerHTML =
-        '<div class="table-wrap"><table class="data-table" style="min-width:830px">' +
+        '<div class="table-wrap"><table class="data-table" style="min-width:640px">' +
         '<caption class="sr-only">Attendance sheet for ' +
         util.html(section.code) +
         "</caption>" +
-        '<thead><tr><th scope="col">Student number</th><th scope="col">Student name</th>' +
+        '<thead><tr><th scope="col">Student</th>' +
         '<th scope="col">Status</th><th scope="col">Remarks</th></tr></thead><tbody>' +
         roster
           .map(function (entry) {
@@ -293,15 +293,16 @@
               '<tr data-detail-id="' +
               util.html(entry.detail.id) +
               '">' +
-              "<td>" +
-              util.html(entry.student.studentNo) +
-              "</td>" +
               "<td><span class=\"cell-primary\">" +
               util.html(name) +
               '</span><span class="cell-secondary">' +
-              util.html(h.findProgram(db, entry.student.programId).code) +
-              " · Year " +
-              entry.student.yearLevel +
+              util.html(
+                entry.student.studentNo +
+                  " · " +
+                  h.findProgram(db, entry.student.programId).code +
+                  " · Year " +
+                  entry.student.yearLevel
+              ) +
               "</span></td>" +
               '<td><div class="attendance-options" role="radiogroup" aria-label="Attendance status for ' +
               util.html(name) +

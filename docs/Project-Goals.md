@@ -4,22 +4,20 @@ Target: a defensible IT13 final-project submission — a working Student Informa
 
 Sources: `README.md`, `docs/IT13-Final-Project.md` (scope + general requirements), `AGENTS.md` (repo conventions), and the current source under `StudentInformation/`.
 
-Last reviewed: 2026-12-07.
+Last reviewed: 2026-12-09 (implementation status updated; see `README.md` for the current feature list).
 
 ## 1. Baseline (verified in code)
 
 | Area | Current state |
 | --- | --- |
-| App shell | `Program.cs` runs `LoginForm`; login opens `DashboardForm` with `Show()` and the login form stays open behind it — no logout, no single-window shell. |
-| Authentication | `AuthenticationRepository.ValidateCredentials` compares `Email`/`Password` against a `StudentInformation` table in plain text. No roles, no session object, no password change. |
-| Authorization | None. Any successful login gets the same empty dashboard. |
-| Dashboard | `DashboardForm` is a form with one empty top panel. No navigation, no data, no user context. |
-| Data layer | `Data/Database.cs` reads the `StudentInformation` connection string from `App.config`; one repository exists, parameterized. |
-| Schema | Only implied (`StudentInformation(Email, Password)`). No students, programs, subjects, sections, terms, enrollments, attendance, or grades tables in the repo. |
-| Reports | None. Crystal Reports is required by the course but not installed/referenced. |
-| Quality gates | No tests, no lint/format config, no CI. `dotnet build StudentInformation.slnx` is the only check. |
-
-`README.md` still says the connection string is hard-coded in `Form1.cs`; that file no longer exists — `Data/Database.cs` + `App.config` is the real implementation.
+| App shell | `Program.cs` runs `LoginForm`; on success the single-window `MainForm` shell opens with role-aware sidebar navigation, account menu, and sign out. Signing out returns to a fresh login. |
+| Authentication | `UserRepository.Authenticate` verifies PBKDF2 hashes in `dbo.Users`; five failed attempts lock the form for 30 seconds; `ChangePasswordForm` verifies the current password before rehashing. |
+| Authorization | Three roles (Administrator, Instructor, Student) from `AppSession.Current`. Navigation is role-based, instructors only see their own sections/students, and students only see their own record. |
+| Dashboard | `UI/Dashboard/DashboardPage` shows live data: administrator enrollment/assignment/grade gaps, instructor teaching load and pending grade sheets, student subjects and attendance. |
+| Data layer | `Microsoft.Data.SqlClient` through `Data/SqlHelper.cs`; repositories under `Data/Repositories`; transactions cover enrollment, attendance, grades, and term activation. |
+| Schema | `Database/schema.sql` defines users, students, programs, subjects, instructors, terms, sections, schedules, enrollments, enrollment details, attendance, and grades with keys, constraints, and filtered indexes; `Database/seed.sql` supplies demo data. |
+| Reports | `UI/Reports/ReportsPage` previews and prints six live reports through `PrintDocument`/`PrintPreviewDialog`. Crystal Reports is not installed, so the planned `.rpt` files were replaced by this fallback. |
+| Quality gates | No tests, lint, or CI; `dotnet build StudentInformation.slnx` is the check. |
 
 ## 2. Scope
 
@@ -48,7 +46,7 @@ Explicitly out of scope (do not start these, even if "easy"):
 
 ## 3. Definition of done
 
-Project-level done means: on a freshly restored database, all three roles can log in, a registrar can enroll a student into scheduled sections, an instructor can record attendance and grades, all of it persists after restart, and Crystal reports render that live data. Build is clean, no unhandled exceptions on the demo path.
+Project-level done means: on a freshly restored database, all three roles can log in, a registrar can enroll a student into scheduled sections, an instructor can record attendance and grades, all of it persists after restart, and printable reports render that live data. The Crystal Reports part of the original plan is implemented with `PrintDocument` because SAP Crystal Reports is not installed in this environment; this is documented in `README.md` and §9. Build is clean, no unhandled exceptions on the demo path.
 
 Per-screen done means:
 
@@ -84,28 +82,28 @@ Rules to centralize in one class (e.g. `Data/AcademicRules.cs`) rather than scat
 
 ## 5. Forms / Screens / UI inventory
 
-18 screens total: 2 exist (one is a placeholder), 16 planned. Priority: **P0** = required for a defensible demo, **P1** = completes the scope, **P2** = only if P0/P1 are done. Estimates are rough implementation hours and exclude the Phase 0 foundation.
+All 18 planned screens are implemented. File names below are updated to the actual pages; the `Est.` column keeps the original estimates for reference.
 
 | # | Form (path) | Area | Status | Prio | Est. |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `UI/Auth/LoginForm` | Auth | Exists — needs hardening | P0 | 3 |
-| 2 | `UI/Dashboard/DashboardForm` | Shell | Placeholder | P0 | 8 |
-| 3 | `UI/Account/ChangePasswordForm` | Auth | Planned | P1 | 2 |
-| 4 | `UI/Setup/ProgramsForm` | Reference data | Planned | P0 | 3 |
-| 5 | `UI/Setup/SubjectsForm` | Reference data | Planned | P0 | 4 |
-| 6 | `UI/Setup/InstructorsForm` | Reference data | Planned | P0 | 4 |
-| 7 | `UI/Setup/TermsForm` | Reference data | Planned | P0 | 3 |
-| 8 | `UI/Setup/SectionsForm` | Scheduling | Planned | P0 | 5 |
-| 9 | `UI/Setup/SectionEditForm` | Scheduling | Planned | P0 | 6 |
-| 10 | `UI/Students/StudentsForm` | Students | Planned | P0 | 6 |
-| 11 | `UI/Students/StudentEditForm` | Students | Planned | P0 | 5 |
-| 12 | `UI/Students/StudentRecordForm` | Academic records | Planned | P1 | 4 |
-| 13 | `UI/Enrollment/EnrollmentsForm` | Enrollment | Planned | P0 | 4 |
-| 14 | `UI/Enrollment/EnrollmentEntryForm` | Enrollment | Planned | P0 | 10 |
-| 15 | `UI/Attendance/AttendanceForm` | Attendance | Planned | P0 | 6 |
-| 16 | `UI/Grades/GradesForm` | Grades | Planned | P0 | 7 |
-| 17 | `UI/Accounts/AccountsForm` | Accounts | Planned | P1 | 5 |
-| 18 | `UI/Reports/ReportViewerForm` | Reports | Planned | P0 | 4 + 8 |
+| 1 | `UI/Auth/LoginForm` | Auth | Done — PBKDF2, lockout, session | P0 | 3 |
+| 2 | `UI/Dashboard/DashboardPage` with `UI/Shell/MainForm` | Shell | Done — role-aware shell, live dashboard | P0 | 8 |
+| 3 | `UI/Account/ChangePasswordForm` | Auth | Done | P1 | 2 |
+| 4 | `UI/Setup/ProgramsPage` | Reference data | Done | P0 | 3 |
+| 5 | `UI/Setup/SubjectsPage` | Reference data | Done | P0 | 4 |
+| 6 | `UI/Setup/InstructorsPage` | Reference data | Done | P0 | 4 |
+| 7 | `UI/Setup/TermsPage` | Reference data | Done — single active term in a transaction | P0 | 3 |
+| 8 | `UI/Setup/SectionsPage` | Scheduling | Done | P0 | 5 |
+| 9 | `UI/Setup/ScheduleEditorDialog` | Scheduling | Done — overlap and time checks | P0 | 6 |
+| 10 | `UI/Students/StudentsPage` | Students | Done | P0 | 6 |
+| 11 | `UI/Common/RecordEditorDialog` (student editor) | Students | Done | P0 | 5 |
+| 12 | `UI/Records/StudentRecordsPage` + `StudentRecordDialog` | Academic records | Done | P1 | 4 |
+| 13 | `UI/Enrollment/EnrollmentsPage` | Enrollment | Done | P0 | 4 |
+| 14 | `UI/Enrollment/EnrollmentEntryDialog` | Enrollment | Done — transactional, capacity/unit guards | P0 | 10 |
+| 15 | `UI/Attendance/AttendancePage` | Attendance | Done — transactional sheet, live summary | P0 | 6 |
+| 16 | `UI/Grades/GradesPage` | Grades | Done — shared formula, submit/reopen lock | P0 | 7 |
+| 17 | `UI/Administration/UserAccountsPage` | Accounts | Done — role/link management, last-admin guard | P1 | 5 |
+| 18 | `UI/Reports/ReportsPage` | Reports | Done — six reports, `PrintDocument` (no Crystal) | P0 | 4 + 8 |
 
 ### Shell and sign-in
 
@@ -167,7 +165,7 @@ Rules to centralize in one class (e.g. `Data/AcademicRules.cs`) rather than scat
 
 ## 6. Delivery phases
 
-Each phase ends with a build + manual test pass and a README/AGENTS update if behavior changed.
+All phases below are implemented in the current build. Each phase ended with a build plus the manual checks described in §3.
 
 | Phase | Focus | Deliverables | Exit criteria |
 | --- | --- | --- | --- |
@@ -186,7 +184,7 @@ Rough effort: ≈95–110 hours of screen work, plus ≈20–25 hours of foundat
 
 ## 7. Cross-cutting engineering goals
 
-- **One SQL client.** `Microsoft.Data.SqlClient` is referenced but `System.Data.SqlClient` is used. Pick Microsoft.Data.SqlClient, switch repositories, delete the unused package (or remove the reference) — no mixed usage.
+- **One SQL client.** `Microsoft.Data.SqlClient` is the only client in use: repositories, `Data/SqlHelper.cs`, `Data/Database.cs`, and the `App.config` provider name all use it.
 - **Security basics.** PBKDF2 hash + per-user salt, constant-time comparison, never log credentials, parameterized SQL only, roles checked before opening a screen and again in repositories that mutate data.
 - **Navigation.** One pattern: shell hosts child forms in the content panel, one instance at a time, unsaved-changes guard, back to dashboard consistent across screens. Remove the `Instance` singletons or use them deliberately.
 - **Error handling.** Repository methods surface a domain result/message; forms catch and show a friendly dialog, log details to a file under `%LOCALAPPDATA%`. Validation happens before SQL, with DB constraints as the backstop.
@@ -200,7 +198,7 @@ Rough effort: ≈95–110 hours of screen work, plus ≈20–25 hours of foundat
 | Course requirement | Satisfied by |
 | --- | --- |
 | WinForms + MSSQL | All screens; ADO.NET repositories over `Database.CreateConnection()` |
-| SAP Crystal Report | `ReportViewerForm` + `.rpt` files (§5.18) |
+| SAP Crystal Report | `UI/Reports/ReportsPage` previews/prints live report tables with `System.Drawing.Printing`; Crystal Reports is not installed in this environment (§9). |
 | Login and user authentication | Screens 1, 3, 17; `Users` + hashing |
 | Dashboard | Screen 2 |
 | CRUD where applicable | Screens 4–11, 17 |

@@ -200,7 +200,7 @@ hr {
 }
 
 .text-danger {
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .is-hidden {

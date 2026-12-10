@@ -149,13 +149,13 @@
 .btn--danger-outline {
   border-color: var(--color-error-border);
   background: var(--color-surface);
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .btn--danger-outline:hover {
   border-color: var(--color-error);
   background: var(--color-error-bg);
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .btn--sm {
@@ -226,7 +226,7 @@
 }
 
 .link-btn--danger {
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .link-btn:disabled {
@@ -296,7 +296,7 @@
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  color: var(--color-error);
+  color: var(--color-error-text);
   font-size: 11.5px;
   font-weight: 500;
   line-height: 1.4;
@@ -618,13 +618,13 @@
 .status--warning {
   border-color: var(--color-warning-border);
   background: var(--color-warning-bg);
-  color: #8b6112;
+  color: var(--color-warning-text);
 }
 
 .status--danger {
   border-color: var(--color-error-border);
   background: var(--color-error-bg);
-  color: #9c3734;
+  color: var(--color-error-text);
 }
 
 .status--info {
@@ -701,7 +701,7 @@
 
 .data-table {
   width: 100%;
-  min-width: 720px;
+  min-width: 0;
   font-size: 13px;
   line-height: 1.45;
 }
@@ -873,12 +873,12 @@ th[aria-sort="descending"] .sort-btn::after {
 }
 
 .row-menu__item--danger {
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .row-menu__item--danger:hover {
   background: var(--color-error-bg);
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 /* Pagination */
@@ -1390,7 +1390,7 @@ dialog.modal::backdrop {
 }
 
 .menu__item--danger {
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .menu__item--danger svg {
@@ -1399,7 +1399,7 @@ dialog.modal::backdrop {
 
 .menu__item--danger:hover {
   background: var(--color-error-bg);
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 /* --------------------------------------------------------------------------
@@ -1699,11 +1699,6 @@ dialog.modal::backdrop {
   color: #4e6684;
 }
 
-.schedule-event--pe {
-  border-left-color: var(--color-success);
-  background: #edf6f0;
-}
-
 .schedule-event--lab {
   border-left-color: var(--color-secondary);
   background: #eaf3fb;
@@ -1742,7 +1737,7 @@ dialog.modal::backdrop {
 /* Enrollment builder */
 .enrollment-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.9fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.85fr);
   gap: var(--space-5);
   align-items: start;
 }
@@ -1798,7 +1793,7 @@ dialog.modal::backdrop {
 .remove-btn:hover {
   border-color: var(--color-error-border);
   background: var(--color-error-bg);
-  color: var(--color-error);
+  color: var(--color-error-text);
 }
 
 .remove-btn svg {

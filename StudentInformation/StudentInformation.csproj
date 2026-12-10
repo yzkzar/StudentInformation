@@ -138,27 +138,123 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\AcademicRules.cs" />
+    <Compile Include="Data\AppLog.cs" />
+    <Compile Include="Data\AppSession.cs" />
     <Compile Include="Data\Database.cs" />
-    <Compile Include="Data\Repositories\AuthenticationRepository.cs" />
+    <Compile Include="Data\EntryModels.cs" />
+    <Compile Include="Data\PasswordHasher.cs" />
+    <Compile Include="Data\SqlHelper.cs" />
+    <Compile Include="Data\Repositories\AttendanceRepository.cs" />
+    <Compile Include="Data\Repositories\DashboardRepository.cs" />
+    <Compile Include="Data\Repositories\EnrollmentRepository.cs" />
+    <Compile Include="Data\Repositories\GradeRepository.cs" />
+    <Compile Include="Data\Repositories\ReferenceRepository.cs" />
+    <Compile Include="Data\Repositories\ReportRepository.cs" />
+    <Compile Include="Data\Repositories\SectionRepository.cs" />
+    <Compile Include="Data\Repositories\StudentRepository.cs" />
+    <Compile Include="Data\Repositories\UserRepository.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="UI\Administration\UserAccountsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Attendance\AttendancePage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Common\ChoiceHelper.cs" />
+    <Compile Include="UI\Common\FormField.cs" />
+    <Compile Include="UI\Common\ModulePage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Common\RecordEditorDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Common\Ui.cs" />
+    <Compile Include="UI\Enrollment\EnrollmentEntryDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Enrollment\EnrollmentsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Grades\GradesPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Records\StudentRecordDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Records\StudentRecordsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Reports\ReportsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Setup\InstructorsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Setup\ProgramsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Setup\ScheduleEditorDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Setup\SectionsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Setup\SubjectsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Setup\TermsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Students\StudentsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="UI\Auth\LoginForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="UI\Auth\LoginForm.Designer.cs">
       <DependentUpon>LoginForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="UI\Dashboard\DashboardForm.cs">
+    <Compile Include="UI\Account\ChangePasswordForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="UI\Dashboard\DashboardForm.Designer.cs">
-      <DependentUpon>DashboardForm.cs</DependentUpon>
+    <Compile Include="UI\Account\ChangePasswordForm.Designer.cs">
+      <DependentUpon>ChangePasswordForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Dashboard\DashboardPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UI\Dashboard\DashboardPage.Designer.cs">
+      <DependentUpon>DashboardPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Shell\MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\Shell\MainForm.Designer.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UI\Theme\AccountButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UI\Theme\AppTheme.cs" />
+    <Compile Include="UI\Theme\BrandMark.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UI\Theme\CardPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UI\Theme\FlatTextBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UI\Theme\NavButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UI\Theme\RoundedButton.cs">
+      <SubType>Component</SubType>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="UI\Auth\LoginForm.resx">
       <DependentUpon>LoginForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="UI\Dashboard\DashboardForm.resx">
-      <DependentUpon>DashboardForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -169,6 +265,12 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="UI\Setup\ScheduleEditorDialog.resx">
+      <DependentUpon>ScheduleEditorDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UI\Shell\MainForm.resx">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </EmbeddedResource>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

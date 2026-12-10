@@ -261,7 +261,7 @@
     if (unassignedContainer) {
       unassignedContainer.innerHTML = ui.simpleTable({
         rows: unassigned,
-        minWidth: "500px",
+        minWidth: "420px",
         empty: {
           title: "All sections have instructors",
           message: "Every section in the active term has an assigned instructor."
@@ -326,7 +326,7 @@
 
       pendingContainer.innerHTML = ui.simpleTable({
         rows: pendingSections,
-        minWidth: "500px",
+        minWidth: "420px",
         empty: {
           title: "No grades are pending",
           message: "Every grade record in the active term has been submitted."
@@ -394,7 +394,7 @@
 
       recentContainer.innerHTML = ui.simpleTable({
         rows: recent,
-        minWidth: "540px",
+        minWidth: "400px",
         empty: { title: "No enrollments yet", message: "New enrollments will appear here." },
         columns: [
           {
@@ -404,7 +404,7 @@
                 '<span class="cell-primary">' +
                 util.html(h.fullName(row.student)) +
                 '</span><span class="cell-secondary">' +
-                util.html(row.student.studentNo) +
+                util.html(row.student.studentNo + " · " + h.formatDate(row.enrollment.enrolledOn)) +
                 "</span>"
               );
             }
@@ -420,12 +420,6 @@
             label: "Status",
             render: function (row) {
               return ui.statusTag(row.enrollment.status);
-            }
-          },
-          {
-            label: "Date",
-            render: function (row) {
-              return util.html(h.formatDate(row.enrollment.enrolledOn));
             }
           },
           {
@@ -3316,19 +3310,31 @@
             (selected ? "is-selected" : "") +
             '">' +
             "<td><span class=\"cell-primary\">" +
-            util.html(subject ? subject.code : "—") +
+            util.html(section.code) +
             "</span>" +
             '<span class="cell-secondary">' +
             util.html(subject ? subject.title : "") +
-            "</span></td>" +
-            "<td><span class=\"cell-primary\">" +
-            util.html(section.code) +
             "</span>" +
             '<span class="cell-secondary">' +
             util.html(section.room + " · " + (instructor ? h.instructorName(instructor) : "Unassigned")) +
             "</span></td>" +
             "<td>" +
-            util.html(h.scheduleText(section)) +
+            h
+              .scheduleText(section)
+              .split("; ")
+              .map(function (group) {
+                var parts = group.split(" · ");
+                var days = parts.shift();
+                return (
+                  '<span class="cell-primary">' +
+                  util.html(days) +
+                  "</span>" +
+                  (parts.length
+                    ? '<span class="cell-secondary nowrap">' + util.html(parts.join(" · ")) + "</span>"
+                    : "")
+                );
+              })
+              .join("") +
             "</td>" +
             '<td class="is-numeric">' +
             subject.units +
@@ -3361,9 +3367,9 @@
         .join("");
 
       availableContainer.innerHTML =
-        '<div class="table-wrap"><table class="data-table" style="min-width:820px">' +
+        '<div class="table-wrap"><table class="data-table" style="min-width:600px">' +
         '<caption class="sr-only">Sections available for enrollment</caption>' +
-        '<thead><tr><th scope="col">Subject</th><th scope="col">Section / instructor</th>' +
+        '<thead><tr><th scope="col">Section and subject</th>' +
         '<th scope="col">Schedule</th><th scope="col" class="is-numeric">Units</th>' +
         '<th scope="col" class="is-numeric">Slots left</th><th scope="col">Eligibility</th>' +
         '<th scope="col">Action</th></tr></thead><tbody>' +
@@ -4364,7 +4370,7 @@
 
       var sectionTable = ui.simpleTable({
         rows: sections,
-        minWidth: "760px",
+        minWidth: "640px",
         empty: {
           title: "No sections in this term",
           message: "Sections appear here after they are created for the selected term."
@@ -4467,7 +4473,7 @@
 
       var table = ui.simpleTable({
         rows: roster,
-        minWidth: "700px",
+        minWidth: "640px",
         empty: {
           title: "No enrolled students",
           message: "This section has no officially enrolled students."
@@ -4584,7 +4590,7 @@
 
       var table = ui.simpleTable({
         rows: rows,
-        minWidth: "760px",
+        minWidth: "640px",
         empty: {
           title: "No attendance to summarise",
           message: "This section has no enrolled students or scheduled meetings yet."
@@ -4692,7 +4698,7 @@
 
       var table = ui.simpleTable({
         rows: rows,
-        minWidth: "760px",
+        minWidth: "640px",
         empty: {
           title: "No students to grade",
           message: "This section has no officially enrolled students."

@@ -28,12 +28,16 @@
   --color-success: #2e8b67;
   --color-success-bg: #eaf5f0;
   --color-success-border: #c8e4d8;
-  --color-warning: #b27c19;
+  --color-warning: #d69e36;
   --color-warning-bg: #fbf3e2;
   --color-warning-border: #efdcb4;
-  --color-error: #c7433f;
+  /* Darker warning/error shades are used only for small text and icons so
+     they keep readable contrast on pale backgrounds. */
+  --color-warning-text: #8a6116;
+  --color-error: #d9534f;
   --color-error-bg: #fbedec;
   --color-error-border: #f0c9c7;
+  --color-error-text: #b33f3b;
   --color-info: #2563a6;
   --color-info-bg: #eaf3fb;
   --color-info-border: #cfe2f5;

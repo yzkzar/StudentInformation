@@ -193,7 +193,7 @@
         rows: pending.filter(function (row) {
           return row.pending > 0;
         }),
-        minWidth: "560px",
+        minWidth: "420px",
         empty: {
           title: "All grades are submitted",
           message: "Every grade entry in your active sections has been submitted."

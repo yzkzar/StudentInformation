@@ -7,7 +7,7 @@
 
   var SIS = (window.SIS = window.SIS || {});
 
-  var DB_KEY = "sis.prototype.database.v1";
+  var DB_KEY = "sis.prototype.database.v2";
   var SESSION_KEY = "sis.prototype.session.v1";
   var FLASH_KEY = "sis.prototype.flash.v1";
   var DB_VERSION = 1;

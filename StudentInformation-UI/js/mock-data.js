@@ -1137,7 +1137,7 @@
     var opts = options || {};
     var sequence = opts.enrollmentNo || "EN-2026-" + String(enrollmentSequence++).padStart(4, "0");
     var enrollment = {
-      id: "ENR-" + sequence.replace(/[^A-Za-z0-9]/g, ""),
+      id: sequence,
       enrollmentNo: sequence,
       studentId: studentId,
       termId: opts.termId || "T-2026-1",
@@ -1377,7 +1377,13 @@
   }
 
   function formatTimeRange(start, end) {
-    return formatTime(start) + "–" + formatTime(end);
+    var from = formatTime(start);
+    var to = formatTime(end);
+    if (!start || !end) return from + "–" + to;
+    if (from.slice(-2) === to.slice(-2)) {
+      return from.slice(0, -3) + "–" + to;
+    }
+    return from + "–" + to;
   }
 
   function todayISO() {
