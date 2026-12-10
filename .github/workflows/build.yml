@@ -1,0 +1,36 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      # The project uses packages.config and the packages folder is gitignored,
+      # so packages must be restored before the build. HintPaths in the csproj
+      # expect them in the repository-root packages folder (..\packages\...).
+      - name: Restore NuGet packages
+        shell: powershell
+        run: |
+          Invoke-WebRequest https://dist.nuget.org/win-x86-commandline/latest/nuget.exe `
+            -OutFile "$env:RUNNER_TEMP\nuget.exe"
+          & "$env:RUNNER_TEMP\nuget.exe" restore `
+            StudentInformation\StudentInformation.csproj -PackagesDirectory packages -NonInteractive
+
+      # The solution contains a single project, so build the csproj directly.
+      - name: Build
+        shell: powershell
+        run: |
+          msbuild StudentInformation\StudentInformation.csproj `
+            /t:Build /p:Configuration=Release /p:Platform=AnyCPU /m /verbosity:minimal

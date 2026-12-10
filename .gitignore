@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Archives and distributed bundles (StudentInformation-UI/ is the source of truth)
+*.zip

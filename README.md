@@ -92,7 +92,13 @@ dotnet build StudentInformation.slnx
 dotnet run --project StudentInformation\StudentInformation.csproj
 ```
 
+The project uses `packages.config`, so the `packages` folder is restored locally and is not committed; restore
+before building. CI (`.github/workflows/build.yml`) does the same on `windows-latest` for pushes and pull
+requests to `master`: it restores packages with `nuget.exe` into the repository-root `packages` folder, then
+builds with MSBuild.
+
 ## Docs
 
 - [IT13 project instructions and scope](docs/IT13-Final-Project.md)
 - [Project goals and forms/screens inventory](docs/Project-Goals.md)
+- [Manual test checklist](docs/Test-Checklist.md)
