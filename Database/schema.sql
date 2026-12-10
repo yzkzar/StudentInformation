@@ -185,6 +185,12 @@ BEGIN
 END;
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Enrollments_Term' AND object_id = OBJECT_ID(N'dbo.Enrollments'))
+BEGIN
+    CREATE INDEX IX_Enrollments_Term ON dbo.Enrollments (TermId);
+END;
+GO
+
 IF OBJECT_ID(N'dbo.EnrollmentDetails', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.EnrollmentDetails
@@ -200,6 +206,12 @@ BEGIN
         CONSTRAINT UQ_EnrollmentDetails UNIQUE (EnrollmentId, SectionId),
         CONSTRAINT CK_EnrollmentDetails_Status CHECK (Status IN (N'Enrolled', N'Dropped'))
     );
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_EnrollmentDetails_Section' AND object_id = OBJECT_ID(N'dbo.EnrollmentDetails'))
+BEGIN
+    CREATE INDEX IX_EnrollmentDetails_Section ON dbo.EnrollmentDetails (SectionId);
 END;
 GO
 
@@ -279,5 +291,73 @@ GO
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Users_Email' AND object_id = OBJECT_ID(N'dbo.Users'))
 BEGIN
     CREATE UNIQUE INDEX UX_Users_Email ON dbo.Users (Email) WHERE Email IS NOT NULL;
+END;
+GO
+
+/*
+    Constraint backstop
+    -------------------
+    The app checks statuses and ranges in C# (Data/AcademicRules.cs); these
+    constraints keep the same rules in the database. They carry the names of
+    the inline CHECK constraints declared with the tables above, so a current
+    database already has them and the name guard skips the block, while a
+    database created by an earlier version of this script picks them up here.
+    Where the inline rule is stricter (Sections.Capacity is between 1 and 200,
+    Terms.EndDate is later than StartDate) the inline rule remains in force.
+*/
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Attendance_Status')
+BEGIN
+    ALTER TABLE dbo.Attendance ADD CONSTRAINT CK_Attendance_Status
+        CHECK (Status IN (N'Present', N'Absent', N'Late', N'Excused'));
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Enrollments_Status')
+BEGIN
+    ALTER TABLE dbo.Enrollments ADD CONSTRAINT CK_Enrollments_Status
+        CHECK (Status IN (N'Enrolled', N'Dropped', N'Voided'));
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_EnrollmentDetails_Status')
+BEGIN
+    ALTER TABLE dbo.EnrollmentDetails ADD CONSTRAINT CK_EnrollmentDetails_Status
+        CHECK (Status IN (N'Enrolled', N'Dropped'));
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Grades_Midterm')
+BEGIN
+    ALTER TABLE dbo.Grades ADD CONSTRAINT CK_Grades_Midterm
+        CHECK (Midterm IS NULL OR Midterm BETWEEN 0 AND 100);
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Grades_Final')
+BEGIN
+    ALTER TABLE dbo.Grades ADD CONSTRAINT CK_Grades_Final
+        CHECK (Final IS NULL OR Final BETWEEN 0 AND 100);
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Grades_FinalRating')
+BEGIN
+    ALTER TABLE dbo.Grades ADD CONSTRAINT CK_Grades_FinalRating
+        CHECK (FinalRating IS NULL OR FinalRating BETWEEN 0 AND 100);
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Sections_Capacity')
+BEGIN
+    ALTER TABLE dbo.Sections ADD CONSTRAINT CK_Sections_Capacity
+        CHECK (Capacity >= 0);
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = N'CK_Terms_Dates')
+BEGIN
+    ALTER TABLE dbo.Terms ADD CONSTRAINT CK_Terms_Dates
+        CHECK (EndDate >= StartDate);
 END;
 GO
