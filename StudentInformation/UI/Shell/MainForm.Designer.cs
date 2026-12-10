@@ -35,7 +35,6 @@ namespace StudentInformation.UI.Shell
             this.noteTitle = new System.Windows.Forms.Label();
             this.noteText = new System.Windows.Forms.Label();
             this.brandPanel = new System.Windows.Forms.Panel();
-            this.brandMark = new StudentInformation.UI.Theme.BrandMark();
             this.brandTitle = new System.Windows.Forms.Label();
             this.brandSubtitle = new System.Windows.Forms.Label();
             this.contentPanel = new System.Windows.Forms.Panel();
@@ -44,12 +43,13 @@ namespace StudentInformation.UI.Shell
             this.topbarBorder = new System.Windows.Forms.Panel();
             this.officeLabel = new System.Windows.Forms.Label();
             this.contextLabel = new System.Windows.Forms.Label();
-            this.accountButton = new StudentInformation.UI.Theme.AccountButton();
             this.accountMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.changePasswordItem = new System.Windows.Forms.ToolStripMenuItem();
             this.signOutSeparator = new System.Windows.Forms.ToolStripSeparator();
             this.signOutItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolTip = new System.Windows.Forms.ToolTip(this.components);
+            this.accountButton = new StudentInformation.UI.Theme.AccountButton();
+            this.brandMark = new StudentInformation.UI.Theme.BrandMark();
             this.sidebar.SuspendLayout();
             this.sidebarFooter.SuspendLayout();
             this.brandPanel.SuspendLayout();
@@ -133,18 +133,6 @@ namespace StudentInformation.UI.Shell
             this.brandPanel.Name = "brandPanel";
             this.brandPanel.Size = new System.Drawing.Size(330, 90);
             this.brandPanel.TabIndex = 0;
-            // 
-            // brandMark
-            // 
-            this.brandMark.AccessibleName = "Northbridge College";
-            this.brandMark.AccessibleRole = System.Windows.Forms.AccessibleRole.Graphic;
-            this.brandMark.BackColor = System.Drawing.Color.Transparent;
-            this.brandMark.Location = new System.Drawing.Point(22, 20);
-            this.brandMark.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.brandMark.MarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(166)))));
-            this.brandMark.Name = "brandMark";
-            this.brandMark.Size = new System.Drawing.Size(50, 50);
-            this.brandMark.TabIndex = 0;
             // 
             // brandTitle
             // 
@@ -242,21 +230,6 @@ namespace StudentInformation.UI.Shell
             this.contextLabel.TabIndex = 1;
             this.contextLabel.Text = "Northbridge College · Student Information System";
             // 
-            // accountButton
-            // 
-            this.accountButton.AccessibleName = "Account menu for admin";
-            this.accountButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
-            this.accountButton.AccountName = "admin";
-            this.accountButton.AccountRole = "Administrator";
-            this.accountButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.accountButton.Font = new System.Drawing.Font("Century Gothic", 9.25F, System.Drawing.FontStyle.Bold);
-            this.accountButton.Location = new System.Drawing.Point(1028, 12);
-            this.accountButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.accountButton.Name = "accountButton";
-            this.accountButton.Size = new System.Drawing.Size(338, 55);
-            this.accountButton.TabIndex = 2;
-            this.accountButton.Click += new System.EventHandler(this.accountButton_Click);
-            // 
             // accountMenu
             // 
             this.accountMenu.Font = new System.Drawing.Font("Century Gothic", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -287,6 +260,33 @@ namespace StudentInformation.UI.Shell
             this.signOutItem.Size = new System.Drawing.Size(203, 24);
             this.signOutItem.Text = "Sign out";
             this.signOutItem.Click += new System.EventHandler(this.signOutItem_Click);
+            // 
+            // accountButton
+            // 
+            this.accountButton.AccessibleName = "Account menu for admin";
+            this.accountButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            this.accountButton.AccountName = "admin";
+            this.accountButton.AccountRole = "Administrator";
+            this.accountButton.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.accountButton.Font = new System.Drawing.Font("Century Gothic", 9.25F, System.Drawing.FontStyle.Bold);
+            this.accountButton.Location = new System.Drawing.Point(1028, 12);
+            this.accountButton.Margin = new System.Windows.Forms.Padding(4);
+            this.accountButton.Name = "accountButton";
+            this.accountButton.Size = new System.Drawing.Size(338, 55);
+            this.accountButton.TabIndex = 2;
+            this.accountButton.Click += new System.EventHandler(this.accountButton_Click);
+            // 
+            // brandMark
+            // 
+            this.brandMark.AccessibleName = "Northbridge College";
+            this.brandMark.AccessibleRole = System.Windows.Forms.AccessibleRole.Graphic;
+            this.brandMark.BackColor = System.Drawing.Color.Transparent;
+            this.brandMark.Location = new System.Drawing.Point(22, 20);
+            this.brandMark.Margin = new System.Windows.Forms.Padding(4);
+            this.brandMark.MarkColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(99)))), ((int)(((byte)(166)))));
+            this.brandMark.Name = "brandMark";
+            this.brandMark.Size = new System.Drawing.Size(50, 50);
+            this.brandMark.TabIndex = 0;
             // 
             // MainForm
             // 
