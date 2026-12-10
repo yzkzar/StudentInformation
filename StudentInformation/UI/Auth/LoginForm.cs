@@ -31,7 +31,7 @@ namespace StudentInformation.UI.Auth
             lockoutTimer.Tick += LockoutTimer_Tick;
 
             Resize += (sender, args) => CenterCard();
-            CenterCard();
+            LayoutCardContent();
 
             Shown += (sender, args) =>
             {

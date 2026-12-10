@@ -70,7 +70,7 @@
             this.card.Name = "card";
             this.card.Padding = new System.Windows.Forms.Padding(20);
             this.card.Radius = 14;
-            this.card.Size = new System.Drawing.Size(575, 668);
+            this.card.Size = new System.Drawing.Size(575, 745);
             this.card.SurfaceColor = System.Drawing.Color.White;
             this.card.TabIndex = 0;
             // 
@@ -166,7 +166,7 @@
             this.emailLabel.AutoSize = true;
             this.emailLabel.Font = new System.Drawing.Font("Century Gothic", 8.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.emailLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(52)))), ((int)(((byte)(71)))));
-            this.emailLabel.Location = new System.Drawing.Point(50, 258);
+            this.emailLabel.Location = new System.Drawing.Point(50, 335);
             this.emailLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.emailLabel.Name = "emailLabel";
             this.emailLabel.Size = new System.Drawing.Size(144, 18);
@@ -177,7 +177,7 @@
             // 
             this.emailField.BackColor = System.Drawing.Color.White;
             this.emailField.IsInvalid = false;
-            this.emailField.Location = new System.Drawing.Point(50, 285);
+            this.emailField.Location = new System.Drawing.Point(50, 362);
             this.emailField.Margin = new System.Windows.Forms.Padding(4);
             this.emailField.MaxLength = 255;
             this.emailField.Name = "emailField";
@@ -194,7 +194,7 @@
             this.passwordLabel.AutoSize = true;
             this.passwordLabel.Font = new System.Drawing.Font("Century Gothic", 8.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.passwordLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(52)))), ((int)(((byte)(71)))));
-            this.passwordLabel.Location = new System.Drawing.Point(50, 355);
+            this.passwordLabel.Location = new System.Drawing.Point(50, 432);
             this.passwordLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.passwordLabel.Name = "passwordLabel";
             this.passwordLabel.Size = new System.Drawing.Size(75, 18);
@@ -205,7 +205,7 @@
             // 
             this.passwordField.BackColor = System.Drawing.Color.White;
             this.passwordField.IsInvalid = false;
-            this.passwordField.Location = new System.Drawing.Point(50, 382);
+            this.passwordField.Location = new System.Drawing.Point(50, 460);
             this.passwordField.Margin = new System.Windows.Forms.Padding(4);
             this.passwordField.MaxLength = 255;
             this.passwordField.Name = "passwordField";
@@ -222,7 +222,7 @@
             this.showPasswordCheckBox.AutoSize = true;
             this.showPasswordCheckBox.Font = new System.Drawing.Font("Century Gothic", 8.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.showPasswordCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(113)))), ((int)(((byte)(128)))), ((int)(((byte)(150)))));
-            this.showPasswordCheckBox.Location = new System.Drawing.Point(50, 450);
+            this.showPasswordCheckBox.Location = new System.Drawing.Point(50, 528);
             this.showPasswordCheckBox.Margin = new System.Windows.Forms.Padding(4);
             this.showPasswordCheckBox.Name = "showPasswordCheckBox";
             this.showPasswordCheckBox.Size = new System.Drawing.Size(146, 24);
@@ -237,7 +237,7 @@
             this.loginButton.Cursor = System.Windows.Forms.Cursors.Hand;
             this.loginButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.loginButton.Font = new System.Drawing.Font("Century Gothic", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.loginButton.Location = new System.Drawing.Point(50, 495);
+            this.loginButton.Location = new System.Drawing.Point(50, 572);
             this.loginButton.Margin = new System.Windows.Forms.Padding(4);
             this.loginButton.Name = "loginButton";
             this.loginButton.Radius = 8;
@@ -252,7 +252,7 @@
             // 
             this.noticeLabel.Font = new System.Drawing.Font("Century Gothic", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.noticeLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(113)))), ((int)(((byte)(128)))), ((int)(((byte)(150)))));
-            this.noticeLabel.Location = new System.Drawing.Point(50, 570);
+            this.noticeLabel.Location = new System.Drawing.Point(50, 648);
             this.noticeLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             this.noticeLabel.Name = "noticeLabel";
             this.noticeLabel.Size = new System.Drawing.Size(475, 50);
