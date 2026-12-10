@@ -97,7 +97,6 @@
             this.brandName.Size = new System.Drawing.Size(190, 22);
             this.brandName.TabIndex = 1;
             this.brandName.Text = "Northbridge College";
-            this.brandName.Click += new System.EventHandler(this.brandName_Click);
             // 
             // brandSystem
             // 
@@ -122,7 +121,6 @@
             this.headingLabel.Size = new System.Drawing.Size(272, 40);
             this.headingLabel.TabIndex = 3;
             this.headingLabel.Text = "Welcome back";
-            this.headingLabel.Click += new System.EventHandler(this.headingLabel_Click);
             // 
             // leadLabel
             // 

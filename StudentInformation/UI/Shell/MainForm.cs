@@ -25,11 +25,6 @@ namespace StudentInformation.UI.Shell
         private readonly Dictionary<string, NavButton> navButtons = new Dictionary<string, NavButton>();
         private readonly Dictionary<string, Control> pages = new Dictionary<string, Control>();
 
-        public MainForm()
-            : this("admin")
-        {
-        }
-
         public MainForm(string accountEmail)
         {
             InitializeComponent();

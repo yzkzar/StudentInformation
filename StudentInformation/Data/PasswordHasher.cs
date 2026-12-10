@@ -4,11 +4,14 @@ using System.Security.Cryptography;
 namespace StudentInformation.Data
 {
     /// <summary>
-    /// PBKDF2 password hashing. The stored value is a single string in the form
-    /// iterations.saltBase64.hashBase64 so it can live in one database column.
+    /// PBKDF2 password hashing. New values use SHA-256 and are stored as
+    /// v2.iterations.saltBase64.hashBase64. Legacy three-part values
+    /// (iterations.saltBase64.hashBase64) were produced with the SHA-1 default
+    /// and are still accepted so existing accounts keep working.
     /// </summary>
     internal static class PasswordHasher
     {
+        private const string VersionPrefix = "v2";
         private const int Iterations = 100000;
         private const int SaltSize = 16;
         private const int HashSize = 32;
@@ -27,9 +30,10 @@ namespace StudentInformation.Data
                 generator.GetBytes(salt);
             }
 
-            byte[] hash = Derive(password, salt, Iterations, HashSize);
+            byte[] hash = Derive(password, salt, Iterations, HashSize, HashAlgorithmName.SHA256);
 
-            return Iterations + "." +
+            return VersionPrefix + "." +
+                Iterations + "." +
                 Convert.ToBase64String(salt) + "." +
                 Convert.ToBase64String(hash);
         }
@@ -43,27 +47,39 @@ namespace StudentInformation.Data
 
             string[] parts = storedValue.Split('.');
 
-            if (parts.Length != 3)
-            {
-                return false;
-            }
-
             int iterations;
-
-            if (!int.TryParse(parts[0], out iterations) || iterations <= 0)
-            {
-                return false;
-            }
-
             byte[] salt;
             byte[] expected;
+            HashAlgorithmName algorithm;
 
-            try
+            if (parts.Length == 4)
             {
-                salt = Convert.FromBase64String(parts[1]);
-                expected = Convert.FromBase64String(parts[2]);
+                if (!string.Equals(parts[0], VersionPrefix, StringComparison.Ordinal))
+                {
+                    return false;
+                }
+
+                if (!TryParseIterations(parts[1], out iterations) ||
+                    !TryDecode(parts[2], out salt) ||
+                    !TryDecode(parts[3], out expected))
+                {
+                    return false;
+                }
+
+                algorithm = HashAlgorithmName.SHA256;
             }
-            catch (FormatException)
+            else if (parts.Length == 3)
+            {
+                if (!TryParseIterations(parts[0], out iterations) ||
+                    !TryDecode(parts[1], out salt) ||
+                    !TryDecode(parts[2], out expected))
+                {
+                    return false;
+                }
+
+                algorithm = HashAlgorithmName.SHA1;
+            }
+            else
             {
                 return false;
             }
@@ -73,14 +89,41 @@ namespace StudentInformation.Data
                 return false;
             }
 
-            byte[] actual = Derive(password ?? string.Empty, salt, iterations, expected.Length);
+            byte[] actual = Derive(password ?? string.Empty, salt, iterations, expected.Length, algorithm);
 
             return FixedTimeEquals(actual, expected);
         }
 
-        private static byte[] Derive(string password, byte[] salt, int iterations, int length)
+        private static bool TryParseIterations(string value, out int iterations)
         {
-            using (Rfc2898DeriveBytes deriveBytes = new Rfc2898DeriveBytes(password, salt, iterations))
+            iterations = 0;
+
+            return int.TryParse(value, out iterations) && iterations > 0;
+        }
+
+        private static bool TryDecode(string value, out byte[] bytes)
+        {
+            bytes = null;
+
+            try
+            {
+                bytes = Convert.FromBase64String(value);
+                return true;
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
+        }
+
+        private static byte[] Derive(
+            string password,
+            byte[] salt,
+            int iterations,
+            int length,
+            HashAlgorithmName algorithm)
+        {
+            using (Rfc2898DeriveBytes deriveBytes = new Rfc2898DeriveBytes(password, salt, iterations, algorithm))
             {
                 return deriveBytes.GetBytes(length);
             }

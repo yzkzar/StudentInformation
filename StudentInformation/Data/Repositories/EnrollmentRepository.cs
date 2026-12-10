@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
+using System.Text;
 using Microsoft.Data.SqlClient;
 using StudentInformation.Data;
 
@@ -18,7 +20,7 @@ namespace StudentInformation.Data.Repositories
                 "               INNER JOIN dbo.Sections sec ON sec.SectionId = ed.SectionId " +
                 "               INNER JOIN dbo.Subjects sub ON sub.SubjectId = sec.SubjectId " +
                 "               WHERE ed.EnrollmentId = e.EnrollmentId AND ed.Status = N'Enrolled'), 0) AS [Units], " +
-                "       e.Status, FORMAT(e.EnrolledOn, 'MMM d, yyyy') AS [Enrolled on] " +
+                "       e.Status, CONVERT(nvarchar(11), e.EnrolledOn, 107) AS [Enrolled on] " +
                 "FROM dbo.Enrollments e " +
                 "INNER JOIN dbo.Students s ON s.StudentId = e.StudentId " +
                 "LEFT JOIN dbo.Programs p ON p.ProgramId = s.ProgramId " +
@@ -84,20 +86,31 @@ namespace StudentInformation.Data.Repositories
                 return 0m;
             }
 
-            decimal total = 0m;
+            List<SqlParameter> parameters = new List<SqlParameter>();
+            parameters.Add(SqlHelper.Parameter("@termId", SqlDbType.Int, 0, termId));
 
-            foreach (int sectionId in sectionIds)
+            StringBuilder list = new StringBuilder();
+
+            for (int i = 0; i < sectionIds.Count; i++)
             {
-                object value = SqlHelper.Scalar(
-                    "SELECT sub.Units FROM dbo.Sections sec INNER JOIN dbo.Subjects sub ON sub.SubjectId = sec.SubjectId " +
-                    "WHERE sec.SectionId = @id AND sec.TermId = @termId",
-                    SqlHelper.Parameter("@id", SqlDbType.Int, 0, sectionId),
-                    SqlHelper.Parameter("@termId", SqlDbType.Int, 0, termId));
+                string name = "@p" + i.ToString(CultureInfo.InvariantCulture);
 
-                total += Convert.ToDecimal(value == null || value == DBNull.Value ? 0 : value);
+                if (list.Length > 0)
+                {
+                    list.Append(", ");
+                }
+
+                list.Append(name);
+                parameters.Add(SqlHelper.Parameter(name, SqlDbType.Int, 0, sectionIds[i]));
             }
 
-            return total;
+            object value = SqlHelper.Scalar(
+                "SELECT ISNULL(SUM(sub.Units), 0) FROM dbo.Sections sec " +
+                "INNER JOIN dbo.Subjects sub ON sub.SubjectId = sec.SubjectId " +
+                "WHERE sec.TermId = @termId AND sec.SectionId IN (" + list + ")",
+                parameters.ToArray());
+
+            return value == null || value == DBNull.Value ? 0m : Convert.ToDecimal(value);
         }
 
         public int SaveEnrollment(
@@ -107,6 +120,8 @@ namespace StudentInformation.Data.Repositories
             string enrolledBy,
             int? enrollmentId = null)
         {
+            EnsureAdministrator("Only an administrator can save enrollments.");
+
             using (SqlConnection connection = Database.CreateConnection())
             {
                 connection.Open();
@@ -157,6 +172,10 @@ namespace StudentInformation.Data.Repositories
                                 "UPDATE dbo.Enrollments SET Status = N'Enrolled' WHERE EnrollmentId = @id",
                                 SqlHelper.Parameter("@id", SqlDbType.Int, 0, targetId));
                         }
+
+                        // Re-check the rules against live data inside the transaction
+                        // so two registrars cannot both take the last slot.
+                        ValidateEnrollment(connection, transaction, termId, sectionIds, targetId);
 
                         // Remove subjects that are no longer selected, but never
                         // remove a row that already carries an encoded grade.
@@ -234,6 +253,8 @@ namespace StudentInformation.Data.Repositories
 
         public void SetStatus(int enrollmentId, string status)
         {
+            EnsureAdministrator("Only an administrator can change an enrollment status.");
+
             using (SqlConnection connection = Database.CreateConnection())
             {
                 connection.Open();
@@ -266,6 +287,105 @@ namespace StudentInformation.Data.Repositories
                         throw;
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// Null sessions are treated as administrators, matching the rest of
+        /// the application.
+        /// </summary>
+        private static void EnsureAdministrator(string message)
+        {
+            AppSession session = AppSession.Current;
+
+            if (session != null && !session.IsAdministrator)
+            {
+                throw new UnauthorizedAccessException(message);
+            }
+        }
+
+        /// <summary>
+        /// Re-validates an enrollment against live data using the caller's
+        /// connection and transaction. The detail rows of the enrollment being
+        /// saved are excluded from the capacity count so editing does not count
+        /// the same enrollment twice.
+        /// </summary>
+        private static void ValidateEnrollment(
+            SqlConnection connection,
+            SqlTransaction transaction,
+            int termId,
+            IList<int> sectionIds,
+            int enrollmentId)
+        {
+            if (sectionIds == null || sectionIds.Count == 0)
+            {
+                return;
+            }
+
+            List<int> subjectIds = new List<int>();
+            decimal totalUnits = 0m;
+
+            foreach (int sectionId in sectionIds)
+            {
+                DataTable table = SqlHelper.Query(
+                    connection,
+                    transaction,
+                    "SELECT sec.SectionId, sec.TermId, sec.Capacity, sec.SectionCode, sec.SubjectId, " +
+                    "       ISNULL(sub.Units, 0) AS Units " +
+                    "FROM dbo.Sections sec " +
+                    "INNER JOIN dbo.Subjects sub ON sub.SubjectId = sec.SubjectId " +
+                    "WHERE sec.SectionId = @sectionId",
+                    SqlHelper.Parameter("@sectionId", SqlDbType.Int, 0, sectionId));
+
+                if (table.Rows.Count == 0)
+                {
+                    throw new InvalidOperationException(
+                        "One of the selected class sections no longer exists. Refresh the list and try again.");
+                }
+
+                DataRow row = table.Rows[0];
+
+                if (SqlHelper.AsInt(row["TermId"]) != termId)
+                {
+                    throw new InvalidOperationException(
+                        "A selected class section does not belong to the current term. Refresh the list and try again.");
+                }
+
+                int subjectId = SqlHelper.AsInt(row["SubjectId"]);
+
+                if (subjectIds.Contains(subjectId))
+                {
+                    throw new InvalidOperationException(
+                        "The same subject cannot be selected more than once in an enrollment.");
+                }
+
+                subjectIds.Add(subjectId);
+
+                object enrolledValue = SqlHelper.Query(
+                    connection,
+                    transaction,
+                    "SELECT COUNT(*) FROM dbo.EnrollmentDetails " +
+                    "WHERE SectionId = @sectionId AND Status = N'Enrolled' AND EnrollmentId <> @enrollmentId",
+                    SqlHelper.Parameter("@sectionId", SqlDbType.Int, 0, sectionId),
+                    SqlHelper.Parameter("@enrollmentId", SqlDbType.Int, 0, enrollmentId)).Rows[0][0];
+
+                int capacity = SqlHelper.AsInt(row["Capacity"]);
+
+                if (SqlHelper.AsInt(enrolledValue) >= capacity)
+                {
+                    throw new InvalidOperationException(
+                        "Section " + SqlHelper.AsString(row["SectionCode"]) +
+                        " is already full. Choose another section or remove it from the enrollment.");
+                }
+
+                totalUnits += Convert.ToDecimal(row["Units"]);
+            }
+
+            if (totalUnits > AcademicRules.MaxUnitsPerTerm)
+            {
+                throw new InvalidOperationException(
+                    "The selected subjects total " + totalUnits + " units, which exceeds the " +
+                    AcademicRules.MaxUnitsPerTerm + "-unit limit for a term.");
             }
         }
     }

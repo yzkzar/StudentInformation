@@ -56,11 +56,7 @@ namespace StudentInformation.UI.Records
                     return new DataTable();
                 }
 
-                DataTable own = repository.GetAll(search, null, null, string.Empty);
-
-                DataView view = own.DefaultView;
-                view.RowFilter = "Id = " + studentId;
-                return view.ToTable();
+                return repository.GetAll(search, null, null, string.Empty, 0, studentId);
             }
 
             return repository.GetAll(search, null, null, string.Empty, instructorScope);

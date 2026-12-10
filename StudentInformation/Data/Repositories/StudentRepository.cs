@@ -7,7 +7,13 @@ namespace StudentInformation.Data.Repositories
 {
     internal sealed class StudentRepository
     {
-        public DataTable GetAll(string search, int? programId, int? yearLevel, string status, int instructorId = 0)
+        public DataTable GetAll(
+            string search,
+            int? programId,
+            int? yearLevel,
+            string status,
+            int instructorId = 0,
+            int? studentId = null)
         {
             const string query =
                 "SELECT s.StudentId AS Id, s.StudentNo, " +
@@ -29,6 +35,7 @@ namespace StudentInformation.Data.Repositories
                 "  AND (@programId = 0 OR s.ProgramId = @programId) " +
                 "  AND (@yearLevel = 0 OR s.YearLevel = @yearLevel) " +
                 "  AND (@status = N'' OR s.Status = @status) " +
+                "  AND (@studentId IS NULL OR s.StudentId = @studentId) " +
                 "  AND (@instructorId = 0 OR EXISTS (SELECT 1 FROM dbo.Enrollments e2 " +
                 "         INNER JOIN dbo.EnrollmentDetails ed2 ON ed2.EnrollmentId = e2.EnrollmentId AND ed2.Status = N'Enrolled' " +
                 "         INNER JOIN dbo.Sections sec2 ON sec2.SectionId = ed2.SectionId " +
@@ -43,6 +50,7 @@ namespace StudentInformation.Data.Repositories
                 SqlHelper.Parameter("@programId", SqlDbType.Int, 0, programId ?? 0),
                 SqlHelper.Parameter("@yearLevel", SqlDbType.Int, 0, yearLevel ?? 0),
                 SqlHelper.Parameter("@status", SqlDbType.NVarChar, 20, status ?? string.Empty),
+                SqlHelper.Parameter("@studentId", SqlDbType.Int, 0, (object)studentId),
                 SqlHelper.Parameter("@instructorId", SqlDbType.Int, 0, instructorId));
         }
 

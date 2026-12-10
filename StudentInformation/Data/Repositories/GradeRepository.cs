@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
+using System.Text;
 using Microsoft.Data.SqlClient;
 using StudentInformation.Data;
 
@@ -41,6 +43,14 @@ namespace StudentInformation.Data.Repositories
 
         public void SaveSheet(int sectionId, IList<GradeEntry> entries, string encodedBy)
         {
+            if (IsLocked(sectionId))
+            {
+                throw new InvalidOperationException(
+                    "This grade sheet has been submitted. Only an administrator can reopen it before editing.");
+            }
+
+            EnsureCanEdit(sectionId);
+
             using (SqlConnection connection = Database.CreateConnection())
             {
                 connection.Open();
@@ -49,6 +59,10 @@ namespace StudentInformation.Data.Repositories
                 {
                     try
                     {
+                        // Every entry must belong to this section so a caller cannot
+                        // write grades into another instructor's sheet.
+                        EnsureEntriesBelongToSection(connection, transaction, sectionId, entries);
+
                         foreach (GradeEntry entry in entries)
                         {
                             if (entry.Midterm.HasValue && (entry.Midterm.Value < 0m || entry.Midterm.Value > 100m))
@@ -114,6 +128,27 @@ namespace StudentInformation.Data.Repositories
 
         public void Submit(int sectionId, string encodedBy)
         {
+            EnsureCanEdit(sectionId);
+
+            // Rows are only updated when they already exist, so count the whole
+            // section instead of trusting the grade rows that happen to be there.
+            object incompleteValue = SqlHelper.Scalar(
+                "SELECT COUNT(*) FROM dbo.EnrollmentDetails ed " +
+                "INNER JOIN dbo.Enrollments e ON e.EnrollmentId = ed.EnrollmentId AND e.Status = N'Enrolled' " +
+                "LEFT JOIN dbo.Grades g ON g.EnrollmentDetailId = ed.EnrollmentDetailId " +
+                "WHERE ed.SectionId = @sectionId AND ed.Status = N'Enrolled' " +
+                "  AND (g.GradeId IS NULL OR g.Midterm IS NULL OR g.Final IS NULL)",
+                SqlHelper.Parameter("@sectionId", SqlDbType.Int, 0, sectionId));
+
+            int incomplete = SqlHelper.AsInt(incompleteValue);
+
+            if (incomplete > 0)
+            {
+                throw new InvalidOperationException(
+                    incomplete + (incomplete == 1 ? " student is" : " students are") +
+                    " still missing a midterm or final rating. Encode every rating before submitting.");
+            }
+
             SqlHelper.Execute(
                 "UPDATE g SET g.IsSubmitted = 1, g.EncodedBy = @encodedBy, g.EncodedOn = SYSDATETIME() " +
                 "FROM dbo.Grades g INNER JOIN dbo.EnrollmentDetails ed ON ed.EnrollmentDetailId = g.EnrollmentDetailId " +
@@ -124,6 +159,14 @@ namespace StudentInformation.Data.Repositories
 
         public void Reopen(int sectionId)
         {
+            AppSession session = AppSession.Current;
+
+            if (session != null && !session.IsAdministrator)
+            {
+                throw new UnauthorizedAccessException(
+                    "Only an administrator can reopen a submitted grade sheet.");
+            }
+
             SqlHelper.Execute(
                 "UPDATE g SET g.IsSubmitted = 0 " +
                 "FROM dbo.Grades g INNER JOIN dbo.EnrollmentDetails ed ON ed.EnrollmentDetailId = g.EnrollmentDetailId " +
@@ -147,6 +190,109 @@ namespace StudentInformation.Data.Repositories
                 SqlHelper.Parameter("@sectionId", SqlDbType.Int, 0, sectionId));
 
             return table.Rows.Count == 0 ? null : table.Rows[0];
+        }
+
+        /// <summary>Reads the instructor assigned to a section, if any.</summary>
+        private static int? GetSectionInstructorId(int sectionId)
+        {
+            object value = SqlHelper.Scalar(
+                "SELECT InstructorId FROM dbo.Sections WHERE SectionId = @sectionId",
+                SqlHelper.Parameter("@sectionId", SqlDbType.Int, 0, sectionId));
+
+            return SqlHelper.AsNullableInt(value);
+        }
+
+        /// <summary>
+        /// Administrators (and the no-session case the app treats as an
+        /// administrator) may edit any sheet. An instructor may only edit a
+        /// section assigned to them.
+        /// </summary>
+        private static void EnsureCanEdit(int sectionId)
+        {
+            AppSession session = AppSession.Current;
+
+            if (session == null || session.IsAdministrator)
+            {
+                return;
+            }
+
+            if (session.IsInstructor)
+            {
+                int? sectionInstructorId = GetSectionInstructorId(sectionId);
+
+                if (session.InstructorId.HasValue &&
+                    sectionInstructorId.HasValue &&
+                    sectionInstructorId.Value == session.InstructorId.Value)
+                {
+                    return;
+                }
+
+                throw new UnauthorizedAccessException(
+                    "Only the instructor assigned to this section can edit its grades.");
+            }
+
+            throw new UnauthorizedAccessException(
+                "Only an administrator or the assigned instructor can edit grades.");
+        }
+
+        /// <summary>
+        /// Confirms every entry's EnrollmentDetailId belongs to the section.
+        /// The IN list is built only from the integer ids in the entries.
+        /// </summary>
+        private static void EnsureEntriesBelongToSection(
+            SqlConnection connection,
+            SqlTransaction transaction,
+            int sectionId,
+            IList<GradeEntry> entries)
+        {
+            if (entries == null || entries.Count == 0)
+            {
+                return;
+            }
+
+            List<int> ids = new List<int>();
+            List<SqlParameter> parameters = new List<SqlParameter>();
+            parameters.Add(SqlHelper.Parameter("@sectionId", SqlDbType.Int, 0, sectionId));
+
+            StringBuilder list = new StringBuilder();
+
+            foreach (GradeEntry entry in entries)
+            {
+                if (ids.Contains(entry.EnrollmentDetailId))
+                {
+                    continue;
+                }
+
+                ids.Add(entry.EnrollmentDetailId);
+
+                string name = "@p" + ids.Count.ToString(CultureInfo.InvariantCulture);
+
+                if (list.Length > 0)
+                {
+                    list.Append(", ");
+                }
+
+                list.Append(name);
+                parameters.Add(SqlHelper.Parameter(name, SqlDbType.Int, 0, entry.EnrollmentDetailId));
+            }
+
+            if (list.Length == 0)
+            {
+                return;
+            }
+
+            object value = SqlHelper.Query(
+                connection,
+                transaction,
+                "SELECT COUNT(*) FROM dbo.EnrollmentDetails " +
+                "WHERE SectionId = @sectionId AND EnrollmentDetailId IN (" + list + ")",
+                parameters.ToArray()).Rows[0][0];
+
+            if (SqlHelper.AsInt(value) != ids.Count)
+            {
+                throw new ArgumentException(
+                    "One or more grade entries do not belong to the selected class section.");
+            }
         }
     }
 }

@@ -20,12 +20,9 @@ namespace StudentInformation.UI.Auth
         private int failedAttempts;
         private DateTime lockedUntil = DateTime.MinValue;
 
-        public static LoginForm Instance { get; private set; }
-
         public LoginForm()
         {
             InitializeComponent();
-            Instance = this;
 
             lockoutTimer = new Timer { Interval = 500 };
             lockoutTimer.Tick += LockoutTimer_Tick;
@@ -301,16 +298,6 @@ namespace StudentInformation.UI.Auth
 
             footerLabel.Left = (ClientSize.Width - footerLabel.Width) / 2;
             footerLabel.Top = card.Bottom + 12;
-        }
-
-        private void brandName_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void headingLabel_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }
